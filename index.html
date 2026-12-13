@@ -2,6 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>/* early reset: runs before app reads profile/language */
+try{if(/[?&]reset=(1|true)(&|$)/.test(location.search)){["fo-profile","fo-lang","fo-favs"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update&&r.update();});}).catch(function(){});}if(history.replaceState)history.replaceState(null,"",location.pathname+location.hash);}}catch(e){}</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>خروجات للعائلة — نسخة للمشاركة</title>
 <meta name="description" content="أفكار خروجات للعائلة في الإمارات السبعة: مع الأطفال أو للزوجين، بالتكلفة والمسافة من أبوظبي ومواعيد العروض والخصومات.">
@@ -575,7 +578,7 @@ render();
 <li><b>السبت 2 يناير:</b> شلالات خورفكان</li>
 <li><b>الأحد 3 يناير:</b> SeaWorld ياس</li>
 </ul></section>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+<script>if("serviceWorker" in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__hadController&&!sessionStorage.getItem("fo-sw-reloaded")){sessionStorage.setItem("fo-sw-reloaded","1");location.reload();}});navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();}).catch(function(){});}</script>
 <style>
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
 .toolbar select,.toolbar button{padding:9px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-weight:600}
