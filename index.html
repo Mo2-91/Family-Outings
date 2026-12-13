@@ -710,5 +710,315 @@ render();
 <li><b>الأحد 3 يناير:</b> SeaWorld ياس</li>
 </ul></section>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+<style>
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.toolbar select,.toolbar button{padding:9px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-weight:600}
+.toolbar button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.fav-btn{position:absolute;top:10px;inset-inline-end:10px;z-index:3;border:none;background:rgba(255,255,255,.9);border-radius:999px;width:38px;height:38px;font-size:19px;line-height:1}
+.card .ph{position:relative}
+.ob-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.ob-sheet{background:var(--surface);color:var(--text);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px}
+.ob-sheet label{display:block;font-weight:700;margin:14px 0 6px}
+.ob-sheet input,.ob-sheet select{width:100%;padding:11px;border-radius:12px;border:1px solid var(--border);background:var(--surface-alt)}
+.ob-row{display:flex;gap:8px}.ob-row>*{flex:1}
+.ob-actions{display:flex;gap:8px;margin-top:20px}
+.ob-actions button{flex:1;padding:13px;border-radius:999px;border:1px solid var(--border);font-weight:800;background:var(--surface)}
+.ob-actions .primary{background:var(--accent);color:var(--on-accent);border:none}
+.kid-ages{display:flex;flex-wrap:wrap;gap:8px}.kid-ages input{width:76px}
+.profile-line{font-size:.92rem;color:var(--dim)}
+</style>
+<script>
+/* ===== Public version: profile onboarding + i18n + favorites/budget/near-me ===== */
+(function(){
+"use strict";
+var LANGS=[["ar-EG","عربي مصري"],["ar-LEV","عربي شامي"],["ar-GULF","عربي خليجي"],["ar","عربية فصحى"],["en","English"],["fr","Français"],["de","Deutsch"],["ru","Русский"],["hi","हिन्दी"],["ur","اردو"],["ml","മലയാളം"],["tl","Tagalog"],["bn","বাংলা"],["zh","中文"]];
+var RTL={"ar-EG":1,"ar-LEV":1,"ar-GULF":1,"ar":1,"ur":1};
+var T={
+"ar-EG":{title:"خروجات للعائلة",sub:"أفكار خروجات في الإمارات السبعة، بالتكلفة والمسافة ومواعيد العروض والخصومات — متفصلة على سنك وعيلتك ومكانك.",note:"اختار مكان ودوس «🎟️ اختار المكان ده» وهيوصل كـ Ticket على طول، أو دوس «ابعت بالواتساب» واختار تبعته لمين بنفسك.",fam:"مع الأطفال",famS:"مناسبة لأعمار أولادك، مع تنبيهات السن والطول",coup:"للزوجين بس",coupS:"عشا وسهرات وتجارب ليكم إنتوا الاتنين",all:"الكل",allS:"كل الأماكن من غير تحديد",urgent:"⏰ حساس للوقت — قرب يخلص",pick:"🎲 اقترحلي خروجة",search:"دور على مكان",searchPh:"اسم المكان أو المنطقة…",emirate:"الإمارة",type:"النوع",setting:"داخلي ولا خارجي؟",budget:"الميزانية",source:"المصدر",trip:"طول المشوار",duration:"مدة الخروجة",sort:"الترتيب",discount:"فيه خصومات أو عروض",shows:"فيه مواعيد عروض خاصة",reset:"صفّي الفلاتر",showAll:"اعرض الكل",empty:"مفيش أماكن مطابقة — وسّع البحث أو صفّي الفلاتر.",wa:"ابعت بالواتساب",ticket:"🎟️ اختار المكان ده",sent:"✅ اتبعت اختيارك",choose:"＋ اختار",chosen:"✓ مختار",map:"افتح على الخريطة",profile:"👤 ملفي",favs:"❤️ المفضلة",maxBudget:"أقصى ميزانية (درهم)",nearMe:"الأقرب ليّا",places:"مكان",descNote:"",obTitle:"أهلًا بيك 👋 عرفنا عليك عشان نظبطلك الاقتراحات",age:"سنك كام؟",spouse:"عندك زوج/زوجة أو شريك؟",yes:"أيوه",no:"لأ",kids:"عندك أولاد؟ كام واحد؟",kidAges:"أعمار الأولاد",loc:"ساكن فين؟",gps:"📍 استخدم موقعي الحالي",save:"احفظ وابدأ",skip:"تخطي",holiday:"🎄 خطة إجازة مقترحة (مثال)",footer:"الأسعار والمواعيد تقريبية وبتتغير — تأكد من المصدر الرسمي قبل الحجز أو المشوار."},
+"ar-LEV":{title:"طلعات للعيلة",sub:"أفكار طلعات بالإمارات السبعة، مع الكلفة والمسافة ومواعيد العروض والخصومات — مظبطة على عمرك وعيلتك وموقعك.",note:"اختار مكان وكبّس «🎟️ اختار هالمكان» وبيوصل كـ Ticket فورًا، أو كبّس «ابعت بالواتساب» واختار لمين تبعته.",fam:"مع الولاد",famS:"مناسبة لأعمار ولادك، مع تنبيهات العمر والطول",coup:"للزوجين بس",coupS:"عشا وسهرات وتجارب إلكن إنتو الاتنين",all:"الكل",allS:"كل الأماكن بلا تحديد",urgent:"⏰ حساس للوقت — قرب يخلص",pick:"🎲 اقترحلي طلعة",search:"دوّر على مكان",searchPh:"اسم المكان أو المنطقة…",emirate:"الإمارة",type:"النوع",setting:"داخلي ولا خارجي؟",budget:"الميزانية",source:"المصدر",trip:"طول المشوار",duration:"مدة الطلعة",sort:"الترتيب",discount:"فيه خصومات أو عروض",shows:"فيه مواعيد عروض خاصة",reset:"صفّي الفلاتر",showAll:"اعرض الكل",empty:"ما في أماكن مطابقة — وسّع البحث أو صفّي الفلاتر.",wa:"ابعت بالواتساب",ticket:"🎟️ اختار هالمكان",sent:"✅ انبعت اختيارك",choose:"＋ اختار",chosen:"✓ مختار",map:"افتح عالخريطة",profile:"👤 ملفي",favs:"❤️ المفضلة",maxBudget:"أقصى ميزانية (درهم)",nearMe:"الأقرب إليّ",places:"مكان",descNote:"",obTitle:"أهلًا فيك 👋 عرّفنا عليك حتى نظبطلك الاقتراحات",age:"قدّيش عمرك؟",spouse:"عندك زوج/زوجة أو شريك؟",yes:"إي",no:"لا",kids:"عندك ولاد؟ كم واحد؟",kidAges:"أعمار الولاد",loc:"وين ساكن؟",gps:"📍 استخدم موقعي الحالي",save:"احفظ وبلّش",skip:"تخطي",holiday:"🎄 خطة إجازة مقترحة (مثال)",footer:"الأسعار والمواعيد تقريبية وبتتغير — تأكد من المصدر الرسمي قبل الحجز أو المشوار."},
+"ar-GULF":{title:"طلعات العائلة",sub:"أفكار طلعات في الإمارات السبع، بالتكلفة والمسافة ومواعيد العروض والخصومات — مضبوطة على عمرك وعائلتك وموقعك.",note:"اختر مكان واضغط «🎟️ اختر هذا المكان» ويصل كـ Ticket مباشرة، أو اضغط «أرسل بالواتساب» واختر لمن ترسله.",fam:"مع العيال",famS:"مناسبة لأعمار عيالك، مع تنبيهات العمر والطول",coup:"للزوجين فقط",coupS:"عشاء وسهرات وتجارب لكم أنتم الاثنين",all:"الكل",allS:"كل الأماكن بدون تحديد",urgent:"⏰ حساس للوقت — قرب يخلص",pick:"🎲 اقترح لي طلعة",search:"ابحث عن مكان",searchPh:"اسم المكان أو المنطقة…",emirate:"الإمارة",type:"النوع",setting:"داخلي أم خارجي؟",budget:"الميزانية",source:"المصدر",trip:"طول المشوار",duration:"مدة الطلعة",sort:"الترتيب",discount:"فيه خصومات أو عروض",shows:"فيه مواعيد عروض خاصة",reset:"صفِّ الفلاتر",showAll:"اعرض الكل",empty:"لا توجد أماكن مطابقة — وسّع البحث أو صفِّ الفلاتر.",wa:"أرسل بالواتساب",ticket:"🎟️ اختر هذا المكان",sent:"✅ تم إرسال اختيارك",choose:"＋ اختر",chosen:"✓ مختار",map:"افتح على الخريطة",profile:"👤 ملفي",favs:"❤️ المفضلة",maxBudget:"أقصى ميزانية (درهم)",nearMe:"الأقرب لي",places:"مكان",descNote:"",obTitle:"هلا فيك 👋 عرّفنا عليك عشان نضبط لك الاقتراحات",age:"كم عمرك؟",spouse:"عندك زوج/زوجة أو شريك؟",yes:"نعم",no:"لا",kids:"عندك عيال؟ كم واحد؟",kidAges:"أعمار العيال",loc:"وين ساكن؟",gps:"📍 استخدم موقعي الحالي",save:"احفظ وابدأ",skip:"تخطي",holiday:"🎄 خطة إجازة مقترحة (مثال)",footer:"الأسعار والمواعيد تقريبية وتتغير — تأكد من المصدر الرسمي قبل الحجز أو المشوار."},
+"ar":{title:"نزهات للعائلة",sub:"أفكار نزهات في الإمارات السبع، بالتكلفة والمسافة ومواعيد العروض والخصومات — مهيأة لعمرك وعائلتك وموقعك.",note:"اختر مكانًا واضغط «🎟️ اختر هذا المكان» ليصل كتذكرة مباشرة، أو اضغط «أرسل عبر واتساب» واختر المستلم بنفسك.",fam:"مع الأطفال",famS:"مناسبة لأعمار أطفالك، مع تنبيهات العمر والطول",coup:"للزوجين فقط",coupS:"عشاء وأمسيات وتجارب لكما معًا",all:"الكل",allS:"كل الأماكن دون تحديد",urgent:"⏰ حساس للوقت — أوشك على الانتهاء",pick:"🎲 اقترح لي نزهة",search:"ابحث عن مكان",searchPh:"اسم المكان أو المنطقة…",emirate:"الإمارة",type:"النوع",setting:"داخلي أم خارجي؟",budget:"الميزانية",source:"المصدر",trip:"طول المشوار",duration:"مدة النزهة",sort:"الترتيب",discount:"توجد خصومات أو عروض",shows:"توجد مواعيد عروض خاصة",reset:"تصفية المرشحات",showAll:"عرض الكل",empty:"لا توجد أماكن مطابقة — وسّع البحث أو صفِّ المرشحات.",wa:"أرسل عبر واتساب",ticket:"🎟️ اختر هذا المكان",sent:"✅ تم إرسال اختيارك",choose:"＋ اختر",chosen:"✓ مختار",map:"افتح على الخريطة",profile:"👤 ملفي",favs:"❤️ المفضلة",maxBudget:"الحد الأقصى للميزانية (درهم)",nearMe:"الأقرب إليّ",places:"مكانًا",descNote:"",obTitle:"مرحبًا بك 👋 عرّفنا بنفسك لنهيئ الاقتراحات لك",age:"كم عمرك؟",spouse:"هل لديك زوج/زوجة أو شريك؟",yes:"نعم",no:"لا",kids:"هل لديك أطفال؟ كم عددهم؟",kidAges:"أعمار الأطفال",loc:"أين تسكن؟",gps:"📍 استخدم موقعي الحالي",save:"احفظ وابدأ",skip:"تخطي",holiday:"🎄 خطة إجازة مقترحة (مثال)",footer:"الأسعار والمواعيد تقريبية وقابلة للتغيير — تأكد من المصدر الرسمي قبل الحجز أو الذهاب."},
+"en":{title:"Family Outings",sub:"Outing ideas across the seven Emirates, with cost, distance, show times and discounts — tailored to your age, family and location.",note:"Pick a place and tap “🎟️ Choose this place” to send it as a Ticket, or tap “Send on WhatsApp” and choose who receives it.",fam:"With kids",famS:"Suited to your children's ages, with age/height warnings",coup:"Couples only",coupS:"Dinners, nights out and experiences for two",all:"All",allS:"Every place, no limits",urgent:"⏰ Time-sensitive — ending soon",pick:"🎲 Suggest an outing",search:"Search places",searchPh:"Place or area name…",emirate:"Emirate",type:"Type",setting:"Indoor or outdoor?",budget:"Budget",source:"Source",trip:"Trip length",duration:"Duration",sort:"Sort by",discount:"Has discounts/offers",shows:"Has show times",reset:"Clear filters",showAll:"Show all",empty:"No places match — widen your search or clear filters.",wa:"Send on WhatsApp",ticket:"🎟️ Choose this place",sent:"✅ Your pick was sent",choose:"＋ Pick",chosen:"✓ Picked",map:"Open in Maps",profile:"👤 My profile",favs:"❤️ Favorites",maxBudget:"Max budget (AED)",nearMe:"Nearest to me",places:"places",descNote:"Place descriptions are in Arabic for now.",obTitle:"Welcome 👋 Tell us about you so we can tailor suggestions",age:"How old are you?",spouse:"Do you have a spouse/partner?",yes:"Yes",no:"No",kids:"Do you have children? How many?",kidAges:"Children's ages",loc:"Where do you live?",gps:"📍 Use my current location",save:"Save & start",skip:"Skip",holiday:"🎄 Suggested holiday plan (example)",footer:"Prices and times are approximate and change — verify with the official source before booking or going."},
+"fr":{title:"Sorties en famille",sub:"Idées de sorties dans les sept Émirats, avec prix, distance, horaires et réductions — adaptées à votre âge, famille et lieu.",note:"Choisissez un lieu et touchez « 🎟️ Choisir ce lieu » pour l'envoyer en Ticket, ou « Envoyer sur WhatsApp » et choisissez le destinataire.",fam:"Avec enfants",famS:"Adapté à l'âge de vos enfants, avec alertes âge/taille",coup:"Couples uniquement",coupS:"Dîners, soirées et expériences à deux",all:"Tout",allS:"Tous les lieux, sans limite",urgent:"⏰ Sensible au temps — bientôt terminé",pick:"🎲 Suggère une sortie",search:"Rechercher un lieu",searchPh:"Nom du lieu ou du quartier…",emirate:"Émirat",type:"Type",setting:"Intérieur ou extérieur ?",budget:"Budget",source:"Source",trip:"Durée du trajet",duration:"Durée",sort:"Trier par",discount:"Réductions/offres",shows:"Horaires de spectacles",reset:"Effacer les filtres",showAll:"Tout afficher",empty:"Aucun lieu ne correspond — élargissez la recherche.",wa:"Envoyer sur WhatsApp",ticket:"🎟️ Choisir ce lieu",sent:"✅ Choix envoyé",choose:"＋ Choisir",chosen:"✓ Choisi",map:"Ouvrir dans Maps",profile:"👤 Mon profil",favs:"❤️ Favoris",maxBudget:"Budget max (AED)",nearMe:"Le plus proche",places:"lieux",descNote:"Les descriptions sont en arabe pour le moment.",obTitle:"Bienvenue 👋 Parlez-nous de vous pour des suggestions adaptées",age:"Quel âge avez-vous ?",spouse:"Avez-vous un conjoint/partenaire ?",yes:"Oui",no:"Non",kids:"Avez-vous des enfants ? Combien ?",kidAges:"Âges des enfants",loc:"Où habitez-vous ?",gps:"📍 Utiliser ma position",save:"Enregistrer",skip:"Passer",holiday:"🎄 Plan de vacances suggéré (exemple)",footer:"Prix et horaires approximatifs — vérifiez la source officielle avant de réserver."},
+"de":{title:"Familienausflüge",sub:"Ausflugsideen in den sieben Emiraten, mit Kosten, Entfernung, Showzeiten und Rabatten — abgestimmt auf Alter, Familie und Standort.",note:"Wähle einen Ort und tippe auf „🎟️ Diesen Ort wählen“, um ihn als Ticket zu senden, oder auf „Per WhatsApp senden“ und wähle den Empfänger.",fam:"Mit Kindern",famS:"Passend zum Alter deiner Kinder, mit Alters-/Größenhinweisen",coup:"Nur für Paare",coupS:"Abendessen, Abende und Erlebnisse zu zweit",all:"Alle",allS:"Alle Orte, ohne Einschränkung",urgent:"⏰ Zeitkritisch — endet bald",pick:"🎲 Ausflug vorschlagen",search:"Orte suchen",searchPh:"Orts- oder Gebietsname…",emirate:"Emirat",type:"Typ",setting:"Drinnen oder draußen?",budget:"Budget",source:"Quelle",trip:"Fahrtdauer",duration:"Dauer",sort:"Sortieren nach",discount:"Rabatte/Angebote",shows:"Showzeiten",reset:"Filter löschen",showAll:"Alle zeigen",empty:"Keine Treffer — Suche erweitern oder Filter löschen.",wa:"Per WhatsApp senden",ticket:"🎟️ Diesen Ort wählen",sent:"✅ Auswahl gesendet",choose:"＋ Wählen",chosen:"✓ Gewählt",map:"In Maps öffnen",profile:"👤 Mein Profil",favs:"❤️ Favoriten",maxBudget:"Max. Budget (AED)",nearMe:"Am nächsten",places:"Orte",descNote:"Beschreibungen sind vorerst auf Arabisch.",obTitle:"Willkommen 👋 Erzähl uns von dir für passende Vorschläge",age:"Wie alt bist du?",spouse:"Hast du einen Partner/eine Partnerin?",yes:"Ja",no:"Nein",kids:"Hast du Kinder? Wie viele?",kidAges:"Alter der Kinder",loc:"Wo wohnst du?",gps:"📍 Meinen Standort nutzen",save:"Speichern & starten",skip:"Überspringen",holiday:"🎄 Vorgeschlagener Urlaubsplan (Beispiel)",footer:"Preise und Zeiten sind ungefähre Angaben — vor Buchung offiziell prüfen."},
+"ru":{title:"Семейные прогулки",sub:"Идеи прогулок по семи эмиратам: цены, расстояние, расписание шоу и скидки — под ваш возраст, семью и местоположение.",note:"Выберите место и нажмите «🎟️ Выбрать это место», чтобы отправить Ticket, или «Отправить в WhatsApp» и выберите получателя.",fam:"С детьми",famS:"Подходит по возрасту ваших детей, с предупреждениями",coup:"Только для пар",coupS:"Ужины, вечера и впечатления для двоих",all:"Все",allS:"Все места без ограничений",urgent:"⏰ Срочно — скоро закончится",pick:"🎲 Предложить прогулку",search:"Поиск мест",searchPh:"Название места или района…",emirate:"Эмират",type:"Тип",setting:"В помещении или на улице?",budget:"Бюджет",source:"Источник",trip:"Длина поездки",duration:"Длительность",sort:"Сортировка",discount:"Есть скидки/акции",shows:"Есть расписание шоу",reset:"Сбросить фильтры",showAll:"Показать все",empty:"Ничего не найдено — расширьте поиск или сбросьте фильтры.",wa:"Отправить в WhatsApp",ticket:"🎟️ Выбрать это место",sent:"✅ Ваш выбор отправлен",choose:"＋ Выбрать",chosen:"✓ Выбрано",map:"Открыть на карте",profile:"👤 Мой профиль",favs:"❤️ Избранное",maxBudget:"Макс. бюджет (AED)",nearMe:"Ближайшие ко мне",places:"мест",descNote:"Описания пока на арабском.",obTitle:"Добро пожаловать 👋 Расскажите о себе для точных рекомендаций",age:"Сколько вам лет?",spouse:"Есть супруг/супруга или партнёр?",yes:"Да",no:"Нет",kids:"Есть дети? Сколько?",kidAges:"Возраст детей",loc:"Где вы живёте?",gps:"📍 Использовать моё местоположение",save:"Сохранить и начать",skip:"Пропустить",holiday:"🎄 Предложенный план отпуска (пример)",footer:"Цены и время приблизительные — проверяйте официальный источник перед бронированием."},
+"hi":{title:"पारिवारिक घूमना",sub:"सातों अमीरातों में घूमने के विचार, कीमत, दूरी, शो समय और छूट के साथ — आपकी उम्र, परिवार और स्थान के अनुसार।",note:"जगह चुनें और “🎟️ यह जगह चुनें” दबाकर Ticket भेजें, या “WhatsApp पर भेजें” दबाकर प्राप्तकर्ता चुनें।",fam:"बच्चों के साथ",famS:"आपके बच्चों की उम्र के अनुसार, उम्र/ऊंचाई चेतावनी सहित",coup:"केवल जोड़ों के लिए",coupS:"दो लोगों के लिए डिनर, शामें और अनुभव",all:"सभी",allS:"सभी जगहें, बिना सीमा",urgent:"⏰ समय-संवेदनशील — जल्द खत्म",pick:"🎲 घूमना सुझाएँ",search:"जगह खोजें",searchPh:"जगह या क्षेत्र का नाम…",emirate:"अमीरात",type:"प्रकार",setting:"इनडोर या आउटडोर?",budget:"बजट",source:"स्रोत",trip:"यात्रा की लंबाई",duration:"अवधि",sort:"क्रम",discount:"छूट/ऑफ़र हैं",shows:"शो समय हैं",reset:"फ़िल्टर साफ़ करें",showAll:"सभी दिखाएँ",empty:"कोई जगह नहीं मिली — खोज बढ़ाएँ या फ़िल्टर साफ़ करें।",wa:"WhatsApp पर भेजें",ticket:"🎟️ यह जगह चुनें",sent:"✅ आपकी पसंद भेजी गई",choose:"＋ चुनें",chosen:"✓ चुना गया",map:"Maps में खोलें",profile:"👤 मेरी प्रोफ़ाइल",favs:"❤️ पसंदीदा",maxBudget:"अधिकतम बजट (AED)",nearMe:"मेरे सबसे पास",places:"जगहें",descNote:"विवरण अभी अरबी में हैं।",obTitle:"स्वागत है 👋 सही सुझावों के लिए अपने बारे में बताएँ",age:"आपकी उम्र कितनी है?",spouse:"क्या आपके जीवनसाथी/साथी हैं?",yes:"हाँ",no:"नहीं",kids:"क्या आपके बच्चे हैं? कितने?",kidAges:"बच्चों की उम्र",loc:"आप कहाँ रहते हैं?",gps:"📍 मेरा वर्तमान स्थान उपयोग करें",save:"सहेजें और शुरू करें",skip:"छोड़ें",holiday:"🎄 सुझाई छुट्टी योजना (उदाहरण)",footer:"कीमतें और समय अनुमानित हैं — बुकिंग से पहले आधिकारिक स्रोत देखें।"},
+"ur":{title:"خاندانی سیر",sub:"ساتوں امارات میں سیر کے خیالات، قیمت، فاصلہ، شو کے اوقات اور رعایت کے ساتھ — آپ کی عمر، خاندان اور مقام کے مطابق۔",note:"جگہ چنیں اور «🎟️ یہ جگہ چنیں» دبا کر Ticket بھیجیں، یا «WhatsApp پر بھیجیں» دبا کر وصول کنندہ چنیں۔",fam:"بچوں کے ساتھ",famS:"آپ کے بچوں کی عمر کے مطابق، عمر/قد کی تنبیہ کے ساتھ",coup:"صرف جوڑوں کے لیے",coupS:"دو افراد کے لیے کھانا، شامیں اور تجربات",all:"سب",allS:"تمام جگہیں، بغیر حد",urgent:"⏰ وقت حساس — جلد ختم",pick:"🎲 سیر تجویز کریں",search:"جگہ تلاش کریں",searchPh:"جگہ یا علاقے کا نام…",emirate:"امارت",type:"قسم",setting:"اندرونی یا بیرونی؟",budget:"بجٹ",source:"ماخذ",trip:"سفر کی لمبائی",duration:"دورانیہ",sort:"ترتیب",discount:"رعایت/آفرز ہیں",shows:"شو کے اوقات ہیں",reset:"فلٹر صاف کریں",showAll:"سب دکھائیں",empty:"کوئی جگہ نہیں ملی — تلاش وسیع کریں یا فلٹر صاف کریں۔",wa:"WhatsApp پر بھیجیں",ticket:"🎟️ یہ جگہ چنیں",sent:"✅ آپ کا انتخاب بھیجا گیا",choose:"＋ چنیں",chosen:"✓ منتخب",map:"Maps میں کھولیں",profile:"👤 میری پروفائل",favs:"❤️ پسندیدہ",maxBudget:"زیادہ سے زیادہ بجٹ (AED)",nearMe:"میرے قریب ترین",places:"جگہیں",descNote:"تفصیلات فی الحال عربی میں ہیں۔",obTitle:"خوش آمدید 👋 درست تجاویز کے لیے اپنے بارے میں بتائیں",age:"آپ کی عمر کتنی ہے؟",spouse:"کیا آپ کے شریک حیات/ساتھی ہیں؟",yes:"ہاں",no:"نہیں",kids:"کیا آپ کے بچے ہیں؟ کتنے؟",kidAges:"بچوں کی عمریں",loc:"آپ کہاں رہتے ہیں؟",gps:"📍 میرا موجودہ مقام استعمال کریں",save:"محفوظ کریں اور شروع کریں",skip:"چھوڑیں",holiday:"🎄 تجویز کردہ چھٹی کا منصوبہ (مثال)",footer:"قیمتیں اور اوقات تقریبی ہیں — بکنگ سے پہلے سرکاری ماخذ دیکھیں۔"},
+"ml":{title:"കുടുംബ യാത്രകൾ",sub:"ഏഴ് എമിറേറ്റുകളിലെയും യാത്രാ ആശയങ്ങൾ, ചെലവ്, ദൂരം, ഷോ സമയം, കിഴിവുകൾ എന്നിവയോടെ — നിങ്ങളുടെ പ്രായം, കുടുംബം, സ്ഥലം എന്നിവയ്ക്ക് അനുയോജ്യം.",note:"സ്ഥലം തിരഞ്ഞെടുത്ത് “🎟️ ഈ സ്ഥലം തിരഞ്ഞെടുക്കുക” അമർത്തി Ticket അയയ്ക്കുക, അല്ലെങ്കിൽ “WhatsApp-ൽ അയയ്ക്കുക” അമർത്തി സ്വീകർത്താവിനെ തിരഞ്ഞെടുക്കുക.",fam:"കുട്ടികളോടൊപ്പം",famS:"കുട്ടികളുടെ പ്രായത്തിന് അനുയോജ്യം, പ്രായം/ഉയരം മുന്നറിയിപ്പുകളോടെ",coup:"ദമ്പതികൾക്ക് മാത്രം",coupS:"രണ്ടുപേർക്കുള്ള അത്താഴം, സായാഹ്നങ്ങൾ, അനുഭവങ്ങൾ",all:"എല്ലാം",allS:"എല്ലാ സ്ഥലങ്ങളും, പരിധിയില്ല",urgent:"⏰ സമയബന്ധിതം — ഉടൻ അവസാനിക്കും",pick:"🎲 യാത്ര നിർദ്ദേശിക്കുക",search:"സ്ഥലം തിരയുക",searchPh:"സ്ഥലത്തിന്റെയോ പ്രദേശത്തിന്റെയോ പേര്…",emirate:"എമിറേറ്റ്",type:"തരം",setting:"ഇൻഡോർ അല്ലെങ്കിൽ ഔട്ട്ഡോർ?",budget:"ബജറ്റ്",source:"ഉറവിടം",trip:"യാത്രാ ദൈർഘ്യം",duration:"ദൈർഘ്യം",sort:"ക്രമം",discount:"കിഴിവുകൾ/ഓഫറുകൾ ഉണ്ട്",shows:"ഷോ സമയങ്ങൾ ഉണ്ട്",reset:"ഫിൽട്ടറുകൾ മായ്ക്കുക",showAll:"എല്ലാം കാണിക്കുക",empty:"സ്ഥലങ്ങൾ കണ്ടെത്തിയില്ല — തിരയൽ വിപുലമാക്കുക.",wa:"WhatsApp-ൽ അയയ്ക്കുക",ticket:"🎟️ ഈ സ്ഥലം തിരഞ്ഞെടുക്കുക",sent:"✅ നിങ്ങളുടെ തിരഞ്ഞെടുപ്പ് അയച്ചു",choose:"＋ തിരഞ്ഞെടുക്കുക",chosen:"✓ തിരഞ്ഞെടുത്തു",map:"Maps-ൽ തുറക്കുക",profile:"👤 എന്റെ പ്രൊഫൈൽ",favs:"❤️ പ്രിയപ്പെട്ടവ",maxBudget:"പരമാവധി ബജറ്റ് (AED)",nearMe:"എനിക്ക് ഏറ്റവും അടുത്ത്",places:"സ്ഥലങ്ങൾ",descNote:"വിവരണങ്ങൾ ഇപ്പോൾ അറബിയിലാണ്.",obTitle:"സ്വാഗതം 👋 അനുയോജ്യമായ നിർദ്ദേശങ്ങൾക്കായി നിങ്ങളെക്കുറിച്ച് പറയുക",age:"നിങ്ങളുടെ പ്രായം എത്ര?",spouse:"ജീവിതപങ്കാളി ഉണ്ടോ?",yes:"ഉണ്ട്",no:"ഇല്ല",kids:"കുട്ടികൾ ഉണ്ടോ? എത്ര പേർ?",kidAges:"കുട്ടികളുടെ പ്രായം",loc:"എവിടെയാണ് താമസം?",gps:"📍 എന്റെ നിലവിലെ സ്ഥലം ഉപയോഗിക്കുക",save:"സേവ് ചെയ്ത് തുടങ്ങുക",skip:"ഒഴിവാക്കുക",holiday:"🎄 നിർദ്ദേശിച്ച അവധി പദ്ധതി (ഉദാഹരണം)",footer:"വിലകളും സമയങ്ങളും ഏകദേശമാണ് — ബുക്ക് ചെയ്യുന്നതിന് മുമ്പ് ഔദ്യോഗിക ഉറവിടം പരിശോധിക്കുക."},
+"tl":{title:"Mga Lakad ng Pamilya",sub:"Mga ideya ng lakad sa pitong Emirates, may presyo, distansya, oras ng palabas at diskwento — angkop sa edad, pamilya at lokasyon mo.",note:"Pumili ng lugar at i-tap ang “🎟️ Piliin ang lugar na ito” para ipadala bilang Ticket, o “Ipadala sa WhatsApp” at piliin ang tatanggap.",fam:"Kasama ang mga bata",famS:"Angkop sa edad ng mga anak mo, may babala sa edad/taas",coup:"Para sa magkasintahan",coupS:"Hapunan, gabi at karanasan para sa dalawa",all:"Lahat",allS:"Lahat ng lugar, walang limit",urgent:"⏰ Sensitibo sa oras — malapit nang matapos",pick:"🎲 Magmungkahi ng lakad",search:"Maghanap ng lugar",searchPh:"Pangalan ng lugar o lugar…",emirate:"Emirate",type:"Uri",setting:"Indoor o outdoor?",budget:"Budget",source:"Pinagmulan",trip:"Haba ng biyahe",duration:"Tagal",sort:"Ayusin ayon sa",discount:"May diskwento/alok",shows:"May oras ng palabas",reset:"I-clear ang filters",showAll:"Ipakita lahat",empty:"Walang tumugmang lugar — palawakin ang paghahanap.",wa:"Ipadala sa WhatsApp",ticket:"🎟️ Piliin ang lugar na ito",sent:"✅ Naipadala ang pinili mo",choose:"＋ Piliin",chosen:"✓ Napili",map:"Buksan sa Maps",profile:"👤 Profile ko",favs:"❤️ Mga paborito",maxBudget:"Max budget (AED)",nearMe:"Pinakamalapit sa akin",places:"lugar",descNote:"Arabic muna ang mga paglalarawan.",obTitle:"Maligayang pagdating 👋 Sabihin ang tungkol sa iyo para sa angkop na mungkahi",age:"Ilang taon ka na?",spouse:"May asawa/kapareha ka ba?",yes:"Oo",no:"Hindi",kids:"May anak ka ba? Ilan?",kidAges:"Edad ng mga anak",loc:"Saan ka nakatira?",gps:"📍 Gamitin ang lokasyon ko",save:"I-save at magsimula",skip:"Laktawan",holiday:"🎄 Mungkahing plano sa bakasyon (halimbawa)",footer:"Tinataya lang ang presyo at oras — tingnan ang opisyal na source bago mag-book."},
+"bn":{title:"পারিবারিক ভ্রমণ",sub:"সাতটি আমিরাতে ভ্রমণের ধারণা, খরচ, দূরত্ব, শোয়ের সময় ও ছাড়সহ — আপনার বয়স, পরিবার ও অবস্থান অনুযায়ী।",note:"জায়গা বেছে “🎟️ এই জায়গাটি বেছে নিন” চাপ দিয়ে Ticket পাঠান, অথবা “WhatsApp-এ পাঠান” চাপ দিয়ে প্রাপক বেছে নিন।",fam:"বাচ্চাদের সাথে",famS:"আপনার বাচ্চাদের বয়স অনুযায়ী, বয়স/উচ্চতার সতর্কতাসহ",coup:"শুধু দম্পতিদের জন্য",coupS:"দুজনের জন্য ডিনার, সন্ধ্যা ও অভিজ্ঞতা",all:"সব",allS:"সব জায়গা, সীমা ছাড়া",urgent:"⏰ সময়-সংবেদনশীল — শীঘ্রই শেষ",pick:"🎲 ভ্রমণ সাজেস্ট করুন",search:"জায়গা খুঁজুন",searchPh:"জায়গা বা এলাকার নাম…",emirate:"আমিরাত",type:"ধরন",setting:"ইনডোর নাকি আউটডোর?",budget:"বাজেট",source:"উৎস",trip:"যাত্রার দৈর্ঘ্য",duration:"সময়কাল",sort:"সাজান",discount:"ছাড়/অফার আছে",shows:"শোয়ের সময় আছে",reset:"ফিল্টার মুছুন",showAll:"সব দেখান",empty:"কোনো জায়গা মেলেনি — খোঁজ বাড়ান বা ফিল্টার মুছুন।",wa:"WhatsApp-এ পাঠান",ticket:"🎟️ এই জায়গাটি বেছে নিন",sent:"✅ আপনার পছন্দ পাঠানো হয়েছে",choose:"＋ বেছে নিন",chosen:"✓ বেছে নেওয়া",map:"Maps-এ খুলুন",profile:"👤 আমার প্রোফাইল",favs:"❤️ পছন্দের",maxBudget:"সর্বোচ্চ বাজেট (AED)",nearMe:"আমার সবচেয়ে কাছে",places:"জায়গা",descNote:"বিবরণ আপাতত আরবিতে আছে।",obTitle:"স্বাগতম 👋 উপযুক্ত পরামর্শের জন্য নিজের সম্পর্কে বলুন",age:"আপনার বয়স কত?",spouse:"আপনার স্বামী/স্ত্রী বা সঙ্গী আছে?",yes:"হ্যাঁ",no:"না",kids:"আপনার বাচ্চা আছে? কয়জন?",kidAges:"বাচ্চাদের বয়স",loc:"আপনি কোথায় থাকেন?",gps:"📍 আমার বর্তমান অবস্থান ব্যবহার করুন",save:"সংরক্ষণ করে শুরু করুন",skip:"এড়িয়ে যান",holiday:"🎄 প্রস্তাবিত ছুটির পরিকল্পনা (উদাহরণ)",footer:"দাম ও সময় আনুমানিক — বুকিংয়ের আগে অফিসিয়াল উৎস দেখুন।"},
+"zh":{title:"家庭出游",sub:"七个酋长国的出游想法，含费用、距离、演出时间和折扣——根据您的年龄、家庭和位置定制。",note:"选择一个地点，点击“🎟️ 选择这个地点”发送 Ticket，或点击“通过 WhatsApp 发送”并选择接收人。",fam:"带孩子",famS:"适合您孩子的年龄，含年龄/身高提示",coup:"仅限情侣",coupS:"双人晚餐、夜晚和体验",all:"全部",allS:"所有地点，无限制",urgent:"⏰ 时间敏感——即将结束",pick:"🎲 推荐一次出游",search:"搜索地点",searchPh:"地点或区域名称…",emirate:"酋长国",type:"类型",setting:"室内还是户外？",budget:"预算",source:"来源",trip:"行程长度",duration:"时长",sort:"排序",discount:"有折扣/优惠",shows:"有演出时间",reset:"清除筛选",showAll:"显示全部",empty:"没有匹配的地点——扩大搜索或清除筛选。",wa:"通过 WhatsApp 发送",ticket:"🎟️ 选择这个地点",sent:"✅ 已发送您的选择",choose:"＋ 选择",chosen:"✓ 已选",map:"在地图中打开",profile:"👤 我的资料",favs:"❤️ 收藏",maxBudget:"最高预算 (AED)",nearMe:"离我最近",places:"个地点",descNote:"地点描述目前为阿拉伯语。",obTitle:"欢迎 👋 告诉我们您的情况，以便定制推荐",age:"您多大了？",spouse:"您有配偶/伴侣吗？",yes:"是",no:"否",kids:"您有孩子吗？几个？",kidAges:"孩子的年龄",loc:"您住在哪里？",gps:"📍 使用我的当前位置",save:"保存并开始",skip:"跳过",holiday:"🎄 建议的假期计划（示例）",footer:"价格和时间仅供参考——预订前请查看官方来源。"}
+};
+/* Arabic term -> translations for categories/chips/badges/emirates */
+var TERMS={
+"من الجروب":{en:"From the group",fr:"Du groupe",de:"Aus der Gruppe",ru:"Из группы",hi:"समूह से",ur:"گروپ سے",ml:"ഗ്രൂപ്പിൽ നിന്ന്",tl:"Mula sa grupo",bn:"গ্রুপ থেকে",zh:"来自群组"},
+"اقتراح موكشا":{en:"Moksha's pick",fr:"Suggestion Moksha",de:"Moksha-Tipp",ru:"Совет Moksha",hi:"Moksha का सुझाव",ur:"Moksha کی تجویز",ml:"Moksha നിർദ്ദേശം",tl:"Mungkahi ni Moksha",bn:"Moksha-র পরামর্শ",zh:"Moksha 推荐"},
+"مع الأطفال":{en:"With kids",fr:"Avec enfants",de:"Mit Kindern",ru:"С детьми",hi:"बच्चों के साथ",ur:"بچوں کے ساتھ",ml:"കുട്ടികളോടൊപ്പം",tl:"Kasama ang bata",bn:"বাচ্চাদের সাথে",zh:"带孩子"},
+"للزوجين بس":{en:"Couples only",fr:"Couples uniquement",de:"Nur Paare",ru:"Только пары",hi:"केवल जोड़े",ur:"صرف جوڑے",ml:"ദമ്പതികൾ മാത്രം",tl:"Magkasintahan lang",bn:"শুধু দম্পতি",zh:"仅限情侣"},
+"ينفع مع الأطفال وللزوجين":{en:"Kids & couples",fr:"Enfants et couples",de:"Kinder & Paare",ru:"Дети и пары",hi:"बच्चे और जोड़े",ur:"بچے اور جوڑے",ml:"കുട്ടികളും ദമ്പതികളും",tl:"Bata at magkasintahan",bn:"বাচ্চা ও দম্পতি",zh:"孩子与情侣"},
+"أبوظبي":{en:"Abu Dhabi",fr:"Abou Dabi",de:"Abu Dhabi",ru:"Абу-Даби",hi:"अबू धाबी",ur:"ابوظہبی",ml:"അബുദാബി",tl:"Abu Dhabi",bn:"আবুধাবি",zh:"阿布扎比"},
+"دبي":{en:"Dubai",fr:"Dubaï",de:"Dubai",ru:"Дубай",hi:"दुबई",ur:"دبئی",ml:"ദുബായ്",tl:"Dubai",bn:"দুবাই",zh:"迪拜"},
+"الشارقة":{en:"Sharjah",fr:"Charjah",de:"Schardscha",ru:"Шарджа",hi:"शारजाह",ur:"شارجہ",ml:"ഷാർജ",tl:"Sharjah",bn:"শারজাহ",zh:"沙迦"},
+"رأس الخيمة":{en:"Ras Al Khaimah",fr:"Ras Al Khaïmah",de:"Ras Al Khaimah",ru:"Рас-эль-Хайма",hi:"रस अल खैमाह",ur:"راس الخیمہ",ml:"റാസൽഖൈമ",tl:"Ras Al Khaimah",bn:"রাস আল খাইমাহ",zh:"哈伊马角"},
+"الفجيرة":{en:"Fujairah",fr:"Foujaïrah",de:"Fudschaira",ru:"Фуджейра",hi:"फुजैरा",ur:"فجیرہ",ml:"ഫുജൈറ",tl:"Fujairah",bn:"ফুজাইরাহ",zh:"富查伊拉"},
+"عجمان":{en:"Ajman",fr:"Ajman",de:"Adschman",ru:"Аджман",hi:"अजमान",ur:"عجمان",ml:"അജ്മാൻ",tl:"Ajman",bn:"আজমান",zh:"阿治曼"},
+"أم القيوين":{en:"Umm Al Quwain",fr:"Oumm al Qaïwaïn",de:"Umm Al Quwain",ru:"Умм-эль-Кайвайн",hi:"उम अल कुवैन",ur:"ام القیوین",ml:"ഉമ്മുൽ ഖുവൈൻ",tl:"Umm Al Quwain",bn:"উম্ম আল কুওয়াইন",zh:"乌姆盖万"},
+"حدائق وشواطئ":{en:"Parks & beaches",fr:"Parcs et plages",de:"Parks & Strände",ru:"Парки и пляжи",hi:"पार्क और समुद्र तट",ur:"پارک اور ساحل",ml:"പാർക്കുകളും ബീച്ചുകളും",tl:"Parke at beach",bn:"পার্ক ও সৈকত",zh:"公园与海滩"},
+"متاحف وثقافة":{en:"Museums & culture",fr:"Musées et culture",de:"Museen & Kultur",ru:"Музеи и культура",hi:"संग्रहालय और संस्कृति",ur:"عجائب گھر اور ثقافت",ml:"മ്യൂസിയങ്ങളും സംസ്കാരവും",tl:"Museo at kultura",bn:"জাদুঘর ও সংস্কৃতি",zh:"博物馆与文化"},
+"ألعاب ومدن ترفيه":{en:"Games & theme parks",fr:"Jeux et parcs",de:"Spiele & Freizeitparks",ru:"Игры и парки",hi:"खेल और थीम पार्क",ur:"کھیل اور تھیم پارک",ml:"ഗെയിമുകളും തീം പാർക്കുകളും",tl:"Laro at theme park",bn:"খেলা ও থিম পার্ক",zh:"游戏与主题公园"},
+"طبيعة ومغامرات":{en:"Nature & adventure",fr:"Nature et aventure",de:"Natur & Abenteuer",ru:"Природа и приключения",hi:"प्रकृति और रोमांच",ur:"قدرت اور مہم",ml:"പ്രകൃതിയും സാഹസികതയും",tl:"Kalikasan at adventure",bn:"প্রকৃতি ও অভিযান",zh:"自然与探险"},
+"حيوانات وأكواريوم":{en:"Animals & aquariums",fr:"Animaux et aquariums",de:"Tiere & Aquarien",ru:"Животные и аквариумы",hi:"जानवर और एक्वेरियम",ur:"جانور اور ایکویریم",ml:"മൃഗങ്ങളും അക്വേറിയങ്ങളും",tl:"Hayop at aquarium",bn:"প্রাণী ও অ্যাকোয়ারিয়াম",zh:"动物与水族馆"},
+"داخلي مكيف":{en:"Indoor & AC",fr:"Intérieur climatisé",de:"Drinnen & Klima",ru:"В помещении с кондиционером",hi:"इनडोर और AC",ur:"اندرونی اور AC",ml:"ഇൻഡോർ & AC",tl:"Indoor at AC",bn:"ইনডোর ও এসি",zh:"室内空调"},
+"عشا رومانسي":{en:"Romantic dinner",fr:"Dîner romantique",de:"Romantisches Abendessen",ru:"Романтический ужин",hi:"रोमांटिक डिनर",ur:"رومانوی کھانا",ml:"റൊമാന്റിക് അത്താഴം",tl:"Romantikong hapunan",bn:"রোমান্টিক ডিনার",zh:"浪漫晚餐"},
+"عروض وسهرات":{en:"Shows & nights out",fr:"Spectacles et soirées",de:"Shows & Abende",ru:"Шоу и вечера",hi:"शो और शामें",ur:"شو اور شامیں",ml:"ഷോകളും സായാഹ്നങ്ങളും",tl:"Palabas at gabi",bn:"শো ও সন্ধ্যা",zh:"演出与夜晚"},
+"سبا واسترخاء":{en:"Spa & relaxation",fr:"Spa et détente",de:"Spa & Entspannung",ru:"Спа и отдых",hi:"स्पा और आराम",ur:"سپا اور آرام",ml:"സ്പാ & വിശ്രമം",tl:"Spa at relaxation",bn:"স্পা ও বিশ্রাম",zh:"水疗与放松"},
+"ثقافة وسهرة":{en:"Culture & evening",fr:"Culture et soirée",de:"Kultur & Abend",ru:"Культура и вечер",hi:"संस्कृति और शाम",ur:"ثقافت اور شام",ml:"സംസ്കാരവും സായാഹ്നവും",tl:"Kultura at gabi",bn:"সংস্কৃতি ও সন্ধ্যা",zh:"文化与夜晚"},
+"إقامة واسترخاء":{en:"Stay & unwind",fr:"Séjour et détente",de:"Aufenthalt & Entspannung",ru:"Проживание и отдых",hi:"रहना और आराम",ur:"قیام اور آرام",ml:"താമസവും വിശ്രമവും",tl:"Tuluyan at pahinga",bn:"থাকা ও বিশ্রাম",zh:"住宿与放松"},
+"داخلي":{en:"Indoor",fr:"Intérieur",de:"Drinnen",ru:"В помещении",hi:"इनडोर",ur:"اندرونی",ml:"ഇൻഡോർ",tl:"Indoor",bn:"ইনডোর",zh:"室内"},
+"خارجي":{en:"Outdoor",fr:"Extérieur",de:"Draußen",ru:"На улице",hi:"आउटडोर",ur:"بیرونی",ml:"ഔട്ട്ഡോർ",tl:"Outdoor",bn:"আউটডোর",zh:"户外"},
+"مختلط":{en:"Mixed",fr:"Mixte",de:"Gemischt",ru:"Смешанно",hi:"मिश्रित",ur:"مخلوط",ml:"മിശ്രിതം",tl:"Halo",bn:"মিশ্র",zh:"混合"},
+"مجاني":{en:"Free",fr:"Gratuit",de:"Kostenlos",ru:"Бесплатно",hi:"मुफ़्त",ur:"مفت",ml:"സൗജന്യം",tl:"Libre",bn:"বিনামূল্যে",zh:"免费"},
+"اقتصادي":{en:"Budget",fr:"Économique",de:"Günstig",ru:"Эконом",hi:"किफायती",ur:"اقتصادی",ml:"ബജറ്റ്",tl:"Budget",bn:"সাশ্রয়ী",zh:"经济"},
+"متوسط":{en:"Mid-range",fr:"Moyen",de:"Mittel",ru:"Средний",hi:"मध्यम",ur:"درمیانہ",ml:"ഇടത്തരം",tl:"Katamtaman",bn:"মাঝারি",zh:"中等"},
+"فاخر":{en:"Luxury",fr:"Luxe",de:"Luxus",ru:"Люкс",hi:"लक्ज़री",ur:"پرتعیش",ml:"ആഡംബരം",tl:"Marangya",bn:"বিলাসবহুল",zh:"豪华"},
+"نص يوم":{en:"Half day",fr:"Demi-journée",de:"Halber Tag",ru:"Полдня",hi:"आधा दिन",ur:"آدھا دن",ml:"അര ദിവസം",tl:"Kalahating araw",bn:"অর্ধদিন",zh:"半天"},
+"يوم كامل":{en:"Full day",fr:"Journée entière",de:"Ganzer Tag",ru:"Целый день",hi:"पूरा दिन",ur:"پورا دن",ml:"മുഴുവൻ ദിവസം",tl:"Buong araw",bn:"পুরো দিন",zh:"全天"},
+"ويك إند":{en:"Weekend",fr:"Week-end",de:"Wochenende",ru:"Выходные",hi:"सप्ताहांत",ur:"ویک اینڈ",ml:"വാരാന്ത്യം",tl:"Weekend",bn:"সপ্তাহান্ত",zh:"周末"},
+"الكل":{en:"All",fr:"Tout",de:"Alle",ru:"Все",hi:"सभी",ur:"سب",ml:"എല്ലാം",tl:"Lahat",bn:"সব",zh:"全部"}
+};
+var EMIRATE_COORDS={"أبوظبي":[24.45,54.38],"دبي":[25.20,55.27],"الشارقة":[25.35,55.42],"رأس الخيمة":[25.79,55.94],"الفجيرة":[25.13,56.33],"عجمان":[25.41,55.44],"أم القيوين":[25.56,55.55]};
+var lang=localStorage.getItem("fo-lang")||"ar-EG"; if(!T[lang])lang="ar-EG";
+var profile=null; try{profile=JSON.parse(localStorage.getItem("fo-profile")||"null");}catch(e){}
+var favs={}; try{favs=JSON.parse(localStorage.getItem("fo-favs")||"{}");}catch(e){}
+var favOnly=false, showAll=false, maxBudget=null;
+function t(){return T[lang];}
+function isAr(){return lang.indexOf("ar")===0;}
+function term(ar){if(isAr())return ar;var m=TERMS[ar];return (m&&m[lang])||ar;}
+function $(id){return document.getElementById(id);}
+
+/* --- remove group buttons, generic note --- */
+document.querySelectorAll(".group-btn").forEach(function(b){b.remove();});
+var note=document.querySelector(".note"); if(note)note.id="note-box";
+
+/* --- toolbar --- */
+var bar=document.createElement("div"); bar.className="toolbar";
+bar.innerHTML='<select id="lang-sel" aria-label="Language"></select>'
+ +'<button type="button" id="profile-btn"></button>'
+ +'<button type="button" id="fav-toggle" aria-pressed="false"></button>'
+ +'<button type="button" id="showall-toggle" aria-pressed="false"></button>'
+ +'<span class="profile-line" id="profile-line"></span>';
+var tabs=document.querySelector(".tabs"); tabs.parentNode.insertBefore(bar,tabs);
+/* third tab: all */
+var tabAll=document.createElement("button"); tabAll.type="button"; tabAll.id="tab-all"; tabAll.setAttribute("aria-pressed","false");
+tabAll.innerHTML='<span class="t"></span><span class="s"></span>'; tabs.appendChild(tabAll);
+/* budget max + near-me sort */
+var grid=document.querySelector(".filters .grid");
+var bd=document.createElement("div"); bd.innerHTML='<label for="f-maxbudget" id="lbl-maxbudget"></label><input type="number" id="f-maxbudget" min="0" step="10" placeholder="AED" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--surface)">';
+grid.appendChild(bd);
+var sortSel=$("f-sort"); var nearOpt=document.createElement("option"); nearOpt.value="nearme"; sortSel.insertBefore(nearOpt,sortSel.firstChild);
+
+var langSel=$("lang-sel");
+LANGS.forEach(function(l){var o=document.createElement("option");o.value=l[0];o.textContent=l[1];langSel.appendChild(o);});
+langSel.value=lang;
+langSel.addEventListener("change",function(){lang=langSel.value;localStorage.setItem("fo-lang",lang);applyLang();render();});
+$("fav-toggle").addEventListener("click",function(){favOnly=!favOnly;this.setAttribute("aria-pressed",favOnly);render();});
+$("showall-toggle").addEventListener("click",function(){showAll=!showAll;this.setAttribute("aria-pressed",showAll);render();});
+$("f-maxbudget").addEventListener("input",function(){maxBudget=this.value?+this.value:null;render();});
+$("profile-btn").addEventListener("click",function(){openOnboarding();});
+tabAll.addEventListener("click",function(){state.section="all";syncTabs();refreshCategories();render();});
+function syncTabs(){
+  $("tab-family").setAttribute("aria-pressed",state.section==="family");
+  $("tab-couple").setAttribute("aria-pressed",state.section==="couple");
+  tabAll.setAttribute("aria-pressed",state.section==="all");
+}
+$("tab-family").addEventListener("click",syncTabs); $("tab-couple").addEventListener("click",syncTabs);
+
+
+var origRefresh=refreshCategories;
+refreshCategories=function(){
+  if(state.section!=="all"){origRefresh();return;}
+  var cats=DATA.familyCategories.concat(DATA.coupleCategories.filter(function(c){return DATA.familyCategories.indexOf(c)===-1;}));
+  fillSelect("f-category",cats,"الكل"); state.category="";
+};
+/* --- profile-aware filtering --- */
+var origInSection=inSection;
+inSection=function(p){ if(state.section==="all")return true; return origInSection(p); };
+function distKm(p){
+  var c=EMIRATE_COORDS[p.emirate]; if(!c)return p.driveKm==null?9999:p.driveKm;
+  var u=null;
+  if(profile&&profile.lat!=null)u=[profile.lat,profile.lng];
+  else if(profile&&profile.emirate&&EMIRATE_COORDS[profile.emirate])u=EMIRATE_COORDS[profile.emirate];
+  if(!u)return p.driveKm==null?9999:p.driveKm;
+  var R=6371,dLa=(c[0]-u[0])*Math.PI/180,dLo=(c[1]-u[1])*Math.PI/180;
+  var a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(u[0]*Math.PI/180)*Math.cos(c[0]*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  var d=2*R*Math.asin(Math.sqrt(a));
+  if(profile&&profile.emirate===p.emirate)d=Math.min(d,20)+(p.driveKm!=null?Math.min(p.driveKm,60)/4:0);
+  return Math.round(d);
+}
+function costMin(p){
+  if(!p.cost)return null;
+  var s=String(p.cost).replace(/[٠-٩]/g,function(ch){return "٠١٢٣٤٥٦٧٨٩".indexOf(ch);});
+  if(/مجاني/.test(s)&&!/\d/.test(s))return 0;
+  var nums=s.match(/\d[\d,]*/g); if(!nums)return null;
+  return Math.min.apply(null,nums.map(function(n){return +n.replace(/,/g,"");}));
+}
+var origFiltered=filtered;
+filtered=function(){
+  var list=origFiltered();
+  if(favOnly)list=list.filter(function(p){return favs[p.slug];});
+  if(maxBudget!=null)list=list.filter(function(p){var c=costMin(p);return c==null||c<=maxBudget;});
+  if(profile&&profile.done&&!showAll){
+    var kids=profile.kids||[];
+    if(kids.length){
+      var youngest=Math.min.apply(null,kids);
+      list=list.filter(function(p){return p.section!=="couple"&&(p.ageMin==null||p.ageMin<=youngest);});
+    }else if(!profile.spouse){
+      list=list.filter(function(p){return p.section!=="couple";});
+    }
+  }
+  if(state.sort==="nearme")list.sort(function(a,b){return distKm(a)-distKm(b);});
+  return list;
+};
+
+/* --- post-render: hearts, WA label, i18n text, names, distance --- */
+var origRender=render;
+render=function(){
+  origRender();
+  var L=t();
+  $("count-line").textContent=filtered().length+" "+L.places;
+  document.querySelectorAll("#cards .card").forEach(function(card){
+    var slug=card.id.replace("card-",""); var p=bySlug(slug); if(!p)return;
+    var ph=card.querySelector(".ph");
+    if(ph&&!ph.querySelector(".fav-btn")){
+      var hb=document.createElement("button"); hb.type="button"; hb.className="fav-btn";
+      hb.textContent=favs[slug]?"❤️":"🤍"; hb.setAttribute("aria-label","favorite");
+      hb.addEventListener("click",function(){ if(favs[slug])delete favs[slug]; else favs[slug]=true;
+        localStorage.setItem("fo-favs",JSON.stringify(favs)); hb.textContent=favs[slug]?"❤️":"🤍"; if(favOnly)render(); });
+      ph.appendChild(hb);
+    }
+    if(!isAr()&&p.nameEn){var h3=card.querySelector("h3"); if(h3)h3.textContent=p.nameEn;
+      var en=card.querySelector(".en"); if(en)en.textContent=p.nameAr;}
+    card.querySelectorAll(".badge,.chip").forEach(function(el){
+      var txt=el.textContent.trim(); if(TERMS[txt])el.textContent=term(txt);
+    });
+    var meta=card.querySelector(".meta b"); if(meta)meta.textContent=term(p.emirate);
+    var wa=card.querySelector(".wa-btn"); if(wa)wa.innerHTML=WA_SVG+L.wa;
+    var tb=card.querySelector("[data-ticket]"); if(tb&&!tb.disabled)tb.textContent=L.ticket; else if(tb)tb.textContent=L.sent;
+    var pb=card.querySelector("[data-pick]"); if(pb)pb.textContent=picked[slug]?L.chosen:L.choose;
+    var mapA=card.querySelector('.meta a'); if(mapA)mapA.textContent=L.map;
+    if(profile&&profile.done&&(profile.emirate||profile.lat!=null)){
+      var m=card.querySelector(".meta");
+      if(m&&!m.querySelector(".dist-me")){var sp=document.createElement("span");sp.className="dist-me";
+        sp.textContent="🧭 ~"+distKm(p)+" km"; m.appendChild(sp);}
+    }
+  });
+  var traySend=$("tray-send");
+  if(traySend&&pickedList().length)traySend.innerHTML=WA_SVG+L.wa+" ("+pickedList().length+")";
+  var trayClear=$("tray-clear"); if(trayClear&&!isAr())trayClear.textContent={en:"Clear picks",fr:"Effacer",de:"Auswahl löschen",ru:"Сбросить",hi:"चयन साफ़ करें",ur:"انتخاب صاف کریں",ml:"തിരഞ്ഞെടുപ്പ് മായ്ക്കുക",tl:"I-clear",bn:"পছন্দ মুছুন",zh:"清除选择"}[lang]||trayClear.textContent;
+};
+
+/* --- static UI i18n --- */
+function setText(sel,txt){var el=document.querySelector(sel);if(el)el.textContent=txt;}
+function applyLang(){
+  var L=t();
+  document.documentElement.lang=lang; document.documentElement.dir=RTL[lang]?"rtl":"ltr";
+  document.title=L.title;
+  setText(".hero-text h1",L.title); setText("#hero-sub",L.sub);
+  var nb=$("note-box"); if(nb)nb.innerHTML=esc(L.note)+(L.descNote?' <span class="profile-line">'+esc(L.descNote)+"</span>":"");
+  setText("#tab-family .t",L.fam); setText("#tab-family .s",L.famS);
+  setText("#tab-couple .t",L.coup); setText("#tab-couple .s",L.coupS);
+  setText("#tab-all .t",L.all); setText("#tab-all .s",L.allS);
+  setText("#urgent-box h2",L.urgent); setText("#picker-btn",L.pick);
+  setText('label[for="f-search"]',L.search); $("f-search").placeholder=L.searchPh;
+  setText('label[for="f-emirate"]',L.emirate); setText('label[for="f-category"]',L.type);
+  setText('label[for="f-setting"]',L.setting); setText('label[for="f-budget"]',L.budget);
+  setText('label[for="f-source"]',L.source); setText('label[for="f-trip"]',L.trip);
+  setText('label[for="f-duration"]',L.duration); setText('label[for="f-sort"]',L.sort);
+  setText("#lbl-maxbudget",L.maxBudget);
+  setText("#t-discount",L.discount); setText("#t-shows",L.shows); setText("#reset-btn",L.reset);
+  setText("#empty",L.empty); setText("#profile-btn",L.profile);
+  setText("#fav-toggle",L.favs); setText("#showall-toggle",L.showAll);
+  nearOpt.textContent="🧭 "+L.nearMe;
+  document.querySelectorAll("select option").forEach(function(o){
+    var v=o.value||o.textContent.trim();
+    if(TERMS[v]&&o.parentNode.id!=="lang-sel")o.textContent=term(v);
+  });
+  var hp=document.querySelector("#holiday-plan h2"); if(hp)hp.textContent=L.holiday;
+  var ft=document.querySelector("footer"); if(ft)ft.textContent=L.footer;
+  profileLine();
+}
+function profileLine(){
+  var el=$("profile-line"); if(!el)return;
+  if(!profile||!profile.done){el.textContent="";return;}
+  var bits=[];
+  if(profile.age)bits.push(profile.age);
+  if(profile.kids&&profile.kids.length)bits.push("👶 "+profile.kids.join(", "));
+  if(profile.emirate)bits.push("📍 "+term(profile.emirate));
+  el.textContent=bits.join(" · ");
+}
+
+/* --- onboarding --- */
+function openOnboarding(){
+  var L=t(); var p=profile||{};
+  var ov=document.createElement("div"); ov.className="ob-overlay"; ov.id="ob-overlay";
+  var emOpts=DATA.emirates.map(function(e){return '<option value="'+esc(e)+'"'+(p.emirate===e?" selected":"")+">"+esc(term(e))+"</option>";}).join("");
+  ov.innerHTML='<div class="ob-sheet" role="dialog" aria-modal="true"><h2>'+esc(L.obTitle)+'</h2>'
+   +'<label>'+esc(L.age)+'</label><input type="number" id="ob-age" min="5" max="100" value="'+(p.age||"")+'">'
+   +'<label>'+esc(L.spouse)+'</label><div class="ob-row"><select id="ob-spouse"><option value="">—</option><option value="1"'+(p.spouse?" selected":"")+">"+esc(L.yes)+'</option><option value="0"'+(p.spouse===false?" selected":"")+">"+esc(L.no)+"</option></select></div>"
+   +'<label>'+esc(L.kids)+'</label><input type="number" id="ob-kidcount" min="0" max="8" value="'+((p.kids||[]).length||0)+'">'
+   +'<label>'+esc(L.kidAges)+'</label><div class="kid-ages" id="ob-kidages"></div>'
+   +'<label>'+esc(L.loc)+'</label><select id="ob-emirate"><option value="">—</option>'+emOpts+"</select>"
+   +'<div class="ob-actions"><button type="button" id="ob-gps">'+esc(L.gps)+'</button></div>'
+   +'<div class="ob-actions"><button type="button" id="ob-skip">'+esc(L.skip)+'</button><button type="button" class="primary" id="ob-save">'+esc(L.save)+"</button></div></div>";
+  document.body.appendChild(ov);
+  var gpsPos=(p.lat!=null)?{lat:p.lat,lng:p.lng}:null;
+  function kidInputs(){
+    var n=Math.max(0,Math.min(8,+$("ob-kidcount").value||0)); var box=$("ob-kidages"); var old=[];
+    box.querySelectorAll("input").forEach(function(i){old.push(i.value);});
+    box.innerHTML="";
+    for(var i=0;i<n;i++){var inp=document.createElement("input");inp.type="number";inp.min="0";inp.max="25";
+      inp.value=old[i]!=null?old[i]:((p.kids||[])[i]!=null?(p.kids||[])[i]:"");inp.placeholder="👶";box.appendChild(inp);}
+  }
+  $("ob-kidcount").addEventListener("input",kidInputs); kidInputs();
+  $("ob-gps").addEventListener("click",function(){
+    var btn=this;
+    if(!navigator.geolocation){btn.textContent="GPS ✕";return;}
+    navigator.geolocation.getCurrentPosition(function(pos){
+      gpsPos={lat:pos.coords.latitude,lng:pos.coords.longitude}; btn.textContent="📍 ✓";
+    },function(){btn.textContent="GPS ✕";});
+  });
+  $("ob-skip").addEventListener("click",function(){
+    profile=profile||{}; profile.done=true; profile.skipped=true;
+    localStorage.setItem("fo-profile",JSON.stringify(profile)); ov.remove(); profileLine(); render();
+  });
+  $("ob-save").addEventListener("click",function(){
+    var kids=[]; document.querySelectorAll("#ob-kidages input").forEach(function(i){if(i.value!=="")kids.push(+i.value);});
+    profile={done:true,age:+$("ob-age").value||null,
+      spouse:$("ob-spouse").value===""?null:$("ob-spouse").value==="1",
+      kids:kids,emirate:$("ob-emirate").value||null,
+      lat:gpsPos?gpsPos.lat:null,lng:gpsPos?gpsPos.lng:null};
+    localStorage.setItem("fo-profile",JSON.stringify(profile));
+    if(kids.length)state.section="family";
+    else if(profile.spouse)state.section="couple";
+    else state.section="all";
+    if(profile.emirate||profile.lat!=null){state.sort="nearme";sortSel.value="nearme";}
+    ov.remove(); syncTabs(); refreshCategories(); applyLang(); render();
+  });
+  ov.addEventListener("click",function(e){if(e.target===ov)ov.remove();});
+}
+
+/* init */
+applyLang();
+if(profile&&profile.done){
+  if(profile.kids&&profile.kids.length)state.section="family";
+  else if(profile.spouse)state.section="couple";
+  else if(!profile.skipped)state.section="all";
+  if(profile.emirate||profile.lat!=null){state.sort="nearme";sortSel.value="nearme";}
+  syncTabs(); refreshCategories();
+}
+render();
+if(!profile||!profile.done)openOnboarding();
+})();
+</script>
 </body>
 </html>
