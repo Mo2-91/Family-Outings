@@ -623,6 +623,26 @@ var T={
 var GQ={"ar-EG":{q:"إنت ذكر ولا أنثى؟",m:"ذكر",f:"أنثى"},"ar-LEV":{q:"إنت ذكر ولا أنثى؟",m:"ذكر",f:"أنثى"},"ar-GULF":{q:"أنت ذكر أم أنثى؟",m:"ذكر",f:"أنثى"},"ar":{q:"هل أنت ذكر أم أنثى؟",m:"ذكر",f:"أنثى"},"en":{q:"Gender",m:"Male",f:"Female"},"fr":{q:"Genre",m:"Homme",f:"Femme"},"de":{q:"Geschlecht",m:"Männlich",f:"Weiblich"},"ru":{q:"Пол",m:"Мужской",f:"Женский"},"hi":{q:"लिंग",m:"पुरुष",f:"महिला"},"ur":{q:"جنس",m:"مرد",f:"عورت"},"ml":{q:"ലിംഗം",m:"പുരുഷൻ",f:"സ്ത്രീ"},"tl":{q:"Kasarian",m:"Lalaki",f:"Babae"},"bn":{q:"লিঙ্গ",m:"পুরুষ",f:"মহিলা"},"zh":{q:"性别",m:"男",f:"女"}};
 var NQ={"ar-EG":{q:"اسمك إيه؟ (اختياري)",ph:"الاسم",hi:{m:"أهلًا بيك يا {name} 👋",f:"أهلًا بيكي يا {name} 👋",n:"أهلًا يا {name} 👋"}},"ar-LEV":{q:"شو اسمك؟ (اختياري)",ph:"الاسم",hi:{m:"أهلًا فيك يا {name} 👋",f:"أهلًا فيكي يا {name} 👋",n:"أهلًا يا {name} 👋"}},"ar-GULF":{q:"شنو اسمك؟ (اختياري)",ph:"الاسم",hi:{m:"حياك الله يا {name} 👋",f:"حياج الله يا {name} 👋",n:"حياك الله يا {name} 👋"}},"ar":{q:"ما اسمك؟ (اختياري)",ph:"الاسم",hi:{m:"أهلًا بك يا {name} 👋",f:"أهلًا بكِ يا {name} 👋",n:"أهلًا يا {name} 👋"}},"en":{q:"Your name? (optional)",ph:"Name",hi:"Hi {name} 👋"},"fr":{q:"Votre nom ? (facultatif)",ph:"Nom",hi:"Bonjour {name} 👋"},"de":{q:"Ihr Name? (optional)",ph:"Name",hi:"Hallo {name} 👋"},"ru":{q:"Ваше имя? (необязательно)",ph:"Имя",hi:"Привет, {name} 👋"},"hi":{q:"आपका नाम? (वैकल्पिक)",ph:"नाम",hi:"नमस्ते {name} 👋"},"ur":{q:"آپ کا نام؟ (اختیاری)",ph:"نام",hi:"السلام علیکم {name} 👋"},"ml":{q:"നിങ്ങളുടെ പേര്? (ഐച്ഛികം)",ph:"പേര്",hi:"ഹലോ {name} 👋"},"tl":{q:"Pangalan mo? (opsyonal)",ph:"Pangalan",hi:"Kumusta, {name} 👋"},"bn":{q:"আপনার নাম? (ঐচ্ছিক)",ph:"নাম",hi:"হ্যালো {name} 👋"},"zh":{q:"您的名字？（可选）",ph:"名字",hi:"您好，{name} 👋"}};
 function greet(name){var nq=NQ[lang]||NQ.en;var h=nq.hi;if(typeof h==="object")h=h[(profile&&profile.gender)||"n"]||h.n;return h.replace("{name}",name);}
+/* --- start over / reset --- */
+var RT={
+"ar-EG":{btn:{m:"🔄 ابدأ من جديد",f:"🔄 ابدئي من جديد",n:"🔄 البدء من جديد"},confirm:{m:"متأكد؟ هنمسح ملفك ولغتك والمفضلة ونبدأ من الأول خالص.",f:"متأكدة؟ هنمسح ملفك ولغتك والمفضلة ونبدأ من الأول خالص.",n:"تأكيد البدء من جديد؟ سيتم مسح الملف واللغة والمفضلة."}},
+"ar-LEV":{btn:{m:"🔄 ابدأ من جديد",f:"🔄 ابدئي من جديد",n:"🔄 البدء من جديد"},confirm:{m:"متأكد؟ رح نمسح ملفك ولغتك والمفضلة ونبلّش من الأول.",f:"متأكدة؟ رح نمسح ملفك ولغتك والمفضلة ونبلّش من الأول.",n:"تأكيد البدء من جديد؟ سيتم مسح الملف واللغة والمفضلة."}},
+"ar-GULF":{btn:{m:"🔄 ابدأ من جديد",f:"🔄 ابدئي من جديد",n:"🔄 البدء من جديد"},confirm:{m:"متأكد؟ بنمسح ملفك ولغتك والمفضلة ونبدأ من الأول.",f:"متأكدة؟ بنمسح ملفك ولغتك والمفضلة ونبدأ من الأول.",n:"تأكيد البدء من جديد؟ سيتم مسح الملف واللغة والمفضلة."}},
+"ar":{btn:{m:"🔄 ابدأ من جديد",f:"🔄 ابدئي من جديد",n:"🔄 البدء من جديد"},confirm:{m:"هل أنت متأكد؟ سيُمسح ملفك ولغتك والمفضلة ونبدأ من جديد.",f:"هل أنتِ متأكدة؟ سيُمسح ملفكِ ولغتكِ والمفضلة ونبدأ من جديد.",n:"تأكيد البدء من جديد؟ سيتم مسح الملف واللغة والمفضلة."}},
+"en":{btn:"🔄 Start over",confirm:"Are you sure? This clears your profile, language and favorites and starts over."},
+"fr":{btn:"🔄 Recommencer",confirm:"Êtes-vous sûr ? Cela efface votre profil, votre langue et vos favoris et recommence."},
+"de":{btn:"🔄 Von vorne beginnen",confirm:"Bist du sicher? Profil, Sprache und Favoriten werden gelöscht und es geht von vorne los."},
+"ru":{btn:"🔄 Начать заново",confirm:"Вы уверены? Профиль, язык и избранное будут удалены, и всё начнётся заново."},
+"hi":{btn:"🔄 फिर से शुरू करें",confirm:"क्या आप निश्चित हैं? आपकी प्रोफ़ाइल, भाषा और पसंदीदा साफ़ हो जाएँगे और फिर से शुरुआत होगी।"},
+"ur":{btn:"🔄 دوبارہ شروع کریں",confirm:"کیا آپ کو یقین ہے؟ آپ کی پروفائل، زبان اور پسندیدہ صاف ہو جائیں گے اور دوبارہ آغاز ہوگا۔"},
+"ml":{btn:"🔄 വീണ്ടും തുടങ്ങുക",confirm:"ഉറപ്പാണോ? നിങ്ങളുടെ പ്രൊഫൈൽ, ഭാഷ, പ്രിയപ്പെട്ടവ എന്നിവ മായ്ച്ച് വീണ്ടും തുടങ്ങും."},
+"tl":{btn:"🔄 Magsimula ulit",confirm:"Sigurado ka ba? Buburahin ang profile, wika at mga paborito mo at magsisimula ulit."},
+"bn":{btn:"🔄 আবার শুরু করুন",confirm:"আপনি কি নিশ্চিত? আপনার প্রোফাইল, ভাষা ও পছন্দের তালিকা মুছে আবার শুরু হবে।"},
+"zh":{btn:"🔄 重新开始",confirm:"确定吗？这将清除您的资料、语言和收藏并重新开始。"}
+};
+function resetTexts(g){var r=RT[lang]||RT.en;if(typeof r.btn==="object"){var gg=g||((profile&&profile.gender)||"n");return{btn:r.btn[gg]||r.btn.n,confirm:r.confirm[gg]||r.confirm.n};}return r;}
+function clearSaved(){try{localStorage.removeItem("fo-profile");localStorage.removeItem("fo-lang");localStorage.removeItem("fo-favs");}catch(e){}}
+function startOver(){if(!confirm(resetTexts().confirm))return;clearSaved();location.href=location.pathname;}
 var GT={
 "ar-EG":{
  m:{spouse:"عندك زوجة أو شريكة؟",again:"🎲 اقترح غيره",trayClear:"امسح الاختيارات"},
@@ -679,6 +699,7 @@ var TERMS={
 "الكل":{en:"All",fr:"Tout",de:"Alle",ru:"Все",hi:"सभी",ur:"سب",ml:"എല്ലാം",tl:"Lahat",bn:"সব",zh:"全部"}
 };
 var EMIRATE_COORDS={"أبوظبي":[24.45,54.38],"دبي":[25.20,55.27],"الشارقة":[25.35,55.42],"رأس الخيمة":[25.79,55.94],"الفجيرة":[25.13,56.33],"عجمان":[25.41,55.44],"أم القيوين":[25.56,55.55]};
+try{if(/[?&]reset=(1|true)(&|$)/.test(location.search)){clearSaved();if(history.replaceState)history.replaceState(null,"",location.pathname+location.hash);}}catch(e){}
 var hadLang=!!localStorage.getItem("fo-lang");
 var lang=localStorage.getItem("fo-lang")||"ar-EG"; if(!T[lang])lang="ar-EG";
 var profile=null; try{profile=JSON.parse(localStorage.getItem("fo-profile")||"null");}catch(e){}
@@ -697,6 +718,7 @@ var note=document.querySelector(".note"); if(note)note.id="note-box";
 var bar=document.createElement("div"); bar.className="toolbar";
 bar.innerHTML='<select id="lang-sel" aria-label="Language"></select>'
  +'<button type="button" id="profile-btn"></button>'
+ +'<button type="button" id="reset-all-btn"></button>'
  +'<button type="button" id="fav-toggle" aria-pressed="false"></button>'
  +'<button type="button" id="showall-toggle" aria-pressed="false"></button>'
  +'<span class="profile-line" id="profile-line"></span>';
@@ -718,6 +740,7 @@ $("fav-toggle").addEventListener("click",function(){favOnly=!favOnly;this.setAtt
 $("showall-toggle").addEventListener("click",function(){showAll=!showAll;this.setAttribute("aria-pressed",showAll);render();});
 $("f-maxbudget").addEventListener("input",function(){maxBudget=this.value?+this.value:null;render();});
 $("profile-btn").addEventListener("click",function(){openOnboarding();});
+$("reset-all-btn").addEventListener("click",startOver);
 tabAll.addEventListener("click",function(){state.section="all";syncTabs();refreshCategories();render();});
 function syncTabs(){
   $("tab-family").setAttribute("aria-pressed",state.section==="family");
@@ -831,7 +854,7 @@ function applyLang(){
   setText('label[for="f-duration"]',L.duration); setText('label[for="f-sort"]',L.sort);
   setText("#lbl-maxbudget",L.maxBudget);
   setText("#t-discount",L.discount); setText("#t-shows",L.shows); setText("#reset-btn",L.reset);
-  setText("#empty",L.empty); setText("#profile-btn",L.profile);
+  setText("#empty",L.empty); setText("#profile-btn",L.profile); setText("#reset-all-btn",resetTexts().btn);
   setText("#fav-toggle",L.favs); setText("#showall-toggle",L.showAll);
   nearOpt.textContent="🧭 "+L.nearMe;
   document.querySelectorAll("select option").forEach(function(o){
@@ -870,7 +893,8 @@ function openOnboarding(){
    +'<label>'+esc(L.kidAges)+'</label><div class="kid-ages" id="ob-kidages"></div>'
    +'<label id="ob-lbl-loc">'+esc(L.loc)+'</label><select id="ob-emirate"><option value="">—</option>'+emOpts+"</select>"
    +'<div class="ob-actions"><button type="button" id="ob-gps">'+esc(L.gps)+'</button></div>'
-   +'<div class="ob-actions"><button type="button" id="ob-skip">'+esc(L.skip)+'</button><button type="button" class="primary" id="ob-save">'+esc(L.save)+"</button></div></div>";
+   +'<div class="ob-actions"><button type="button" id="ob-skip">'+esc(L.skip)+'</button><button type="button" class="primary" id="ob-save">'+esc(L.save)+"</button></div>"
+   +'<div class="ob-actions"><button type="button" id="ob-reset">'+esc(resetTexts().btn)+"</button></div></div>";
   document.body.appendChild(ov);
   var gpsPos=(p.lat!=null)?{lat:p.lat,lng:p.lng}:null;
   function kidInputs(){
@@ -885,7 +909,7 @@ function openOnboarding(){
     $("ob-title").textContent=L2.obTitle; $("ob-lbl-age").textContent=L2.age;
     $("ob-lbl-spouse").textContent=L2.spouse; $("ob-lbl-kids").textContent=L2.kids;
     $("ob-lbl-loc").textContent=L2.loc; $("ob-gps").textContent=L2.gps;
-    $("ob-save").textContent=L2.save; $("ob-skip").textContent=L2.skip;
+    $("ob-save").textContent=L2.save; $("ob-skip").textContent=L2.skip; $("ob-reset").textContent=resetTexts(this.value||"n").btn;
   });
   $("ob-kidcount").addEventListener("input",kidInputs); kidInputs();
   $("ob-gps").addEventListener("click",function(){
@@ -895,6 +919,7 @@ function openOnboarding(){
       gpsPos={lat:pos.coords.latitude,lng:pos.coords.longitude}; btn.textContent="📍 ✓";
     },function(){btn.textContent="GPS ✕";});
   });
+  $("ob-reset").addEventListener("click",startOver);
   $("ob-skip").addEventListener("click",function(){
     profile=profile||{}; profile.done=true; profile.skipped=true;
     localStorage.setItem("fo-profile",JSON.stringify(profile)); ov.remove(); profileLine(); render();
