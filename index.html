@@ -592,6 +592,9 @@ render();
 .ob-actions .primary{background:var(--accent);color:var(--on-accent);border:none}
 .kid-ages{display:flex;flex-wrap:wrap;gap:8px}.kid-ages input{width:76px}
 .profile-line{font-size:.92rem;color:var(--dim)}
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.lang-grid button{padding:14px 10px;border-radius:14px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-weight:700;font-size:1rem;cursor:pointer}
+.lang-grid button:active{background:var(--accent);color:var(--on-accent)}
 </style>
 <script>
 /* ===== Public version: profile onboarding + i18n + favorites/budget/near-me ===== */
@@ -618,6 +621,8 @@ var T={
 
 /* --- gender-aware Arabic phrasing (m/f/neutral) --- */
 var GQ={"ar-EG":{q:"إنت ذكر ولا أنثى؟",m:"ذكر",f:"أنثى"},"ar-LEV":{q:"إنت ذكر ولا أنثى؟",m:"ذكر",f:"أنثى"},"ar-GULF":{q:"أنت ذكر أم أنثى؟",m:"ذكر",f:"أنثى"},"ar":{q:"هل أنت ذكر أم أنثى؟",m:"ذكر",f:"أنثى"},"en":{q:"Gender",m:"Male",f:"Female"},"fr":{q:"Genre",m:"Homme",f:"Femme"},"de":{q:"Geschlecht",m:"Männlich",f:"Weiblich"},"ru":{q:"Пол",m:"Мужской",f:"Женский"},"hi":{q:"लिंग",m:"पुरुष",f:"महिला"},"ur":{q:"جنس",m:"مرد",f:"عورت"},"ml":{q:"ലിംഗം",m:"പുരുഷൻ",f:"സ്ത്രീ"},"tl":{q:"Kasarian",m:"Lalaki",f:"Babae"},"bn":{q:"লিঙ্গ",m:"পুরুষ",f:"মহিলা"},"zh":{q:"性别",m:"男",f:"女"}};
+var NQ={"ar-EG":{q:"اسمك إيه؟ (اختياري)",ph:"الاسم",hi:{m:"أهلًا بيك يا {name} 👋",f:"أهلًا بيكي يا {name} 👋",n:"أهلًا يا {name} 👋"}},"ar-LEV":{q:"شو اسمك؟ (اختياري)",ph:"الاسم",hi:{m:"أهلًا فيك يا {name} 👋",f:"أهلًا فيكي يا {name} 👋",n:"أهلًا يا {name} 👋"}},"ar-GULF":{q:"شنو اسمك؟ (اختياري)",ph:"الاسم",hi:{m:"حياك الله يا {name} 👋",f:"حياج الله يا {name} 👋",n:"حياك الله يا {name} 👋"}},"ar":{q:"ما اسمك؟ (اختياري)",ph:"الاسم",hi:{m:"أهلًا بك يا {name} 👋",f:"أهلًا بكِ يا {name} 👋",n:"أهلًا يا {name} 👋"}},"en":{q:"Your name? (optional)",ph:"Name",hi:"Hi {name} 👋"},"fr":{q:"Votre nom ? (facultatif)",ph:"Nom",hi:"Bonjour {name} 👋"},"de":{q:"Ihr Name? (optional)",ph:"Name",hi:"Hallo {name} 👋"},"ru":{q:"Ваше имя? (необязательно)",ph:"Имя",hi:"Привет, {name} 👋"},"hi":{q:"आपका नाम? (वैकल्पिक)",ph:"नाम",hi:"नमस्ते {name} 👋"},"ur":{q:"آپ کا نام؟ (اختیاری)",ph:"نام",hi:"السلام علیکم {name} 👋"},"ml":{q:"നിങ്ങളുടെ പേര്? (ഐച്ഛികം)",ph:"പേര്",hi:"ഹലോ {name} 👋"},"tl":{q:"Pangalan mo? (opsyonal)",ph:"Pangalan",hi:"Kumusta, {name} 👋"},"bn":{q:"আপনার নাম? (ঐচ্ছিক)",ph:"নাম",hi:"হ্যালো {name} 👋"},"zh":{q:"您的名字？（可选）",ph:"名字",hi:"您好，{name} 👋"}};
+function greet(name){var nq=NQ[lang]||NQ.en;var h=nq.hi;if(typeof h==="object")h=h[(profile&&profile.gender)||"n"]||h.n;return h.replace("{name}",name);}
 var GT={
 "ar-EG":{
  m:{spouse:"عندك زوجة أو شريكة؟",again:"🎲 اقترح غيره",trayClear:"امسح الاختيارات"},
@@ -674,6 +679,7 @@ var TERMS={
 "الكل":{en:"All",fr:"Tout",de:"Alle",ru:"Все",hi:"सभी",ur:"سب",ml:"എല്ലാം",tl:"Lahat",bn:"সব",zh:"全部"}
 };
 var EMIRATE_COORDS={"أبوظبي":[24.45,54.38],"دبي":[25.20,55.27],"الشارقة":[25.35,55.42],"رأس الخيمة":[25.79,55.94],"الفجيرة":[25.13,56.33],"عجمان":[25.41,55.44],"أم القيوين":[25.56,55.55]};
+var hadLang=!!localStorage.getItem("fo-lang");
 var lang=localStorage.getItem("fo-lang")||"ar-EG"; if(!T[lang])lang="ar-EG";
 var profile=null; try{profile=JSON.parse(localStorage.getItem("fo-profile")||"null");}catch(e){}
 var favs={}; try{favs=JSON.parse(localStorage.getItem("fo-favs")||"{}");}catch(e){}
@@ -840,6 +846,7 @@ function profileLine(){
   var el=$("profile-line"); if(!el)return;
   if(!profile||!profile.done){el.textContent="";return;}
   var bits=[];
+  if(profile.name)bits.push(greet(profile.name));
   if(profile.gender)bits.push(profile.gender==="f"?"♀":"♂");
   if(profile.age)bits.push(profile.age);
   if(profile.kids&&profile.kids.length)bits.push("👶 "+profile.kids.join(", "));
@@ -853,7 +860,9 @@ function openOnboarding(){
   var ov=document.createElement("div"); ov.className="ob-overlay"; ov.id="ob-overlay";
   var emOpts=DATA.emirates.map(function(e){return '<option value="'+esc(e)+'"'+(p.emirate===e?" selected":"")+">"+esc(term(e))+"</option>";}).join("");
   var gq=GQ[lang]||GQ.en;
+  var nq=NQ[lang]||NQ.en;
   ov.innerHTML='<div class="ob-sheet" role="dialog" aria-modal="true"><h2 id="ob-title">'+esc(L.obTitle)+'</h2>'
+   +'<label id="ob-lbl-name">'+esc(nq.q)+'</label><input type="text" id="ob-name" maxlength="40" autocomplete="name" placeholder="'+esc(nq.ph)+'" value="'+esc(p.name||"")+'">'
    +'<label>'+esc(gq.q)+'</label><div class="ob-row"><select id="ob-gender"><option value="">—</option><option value="m"'+(p.gender==="m"?" selected":"")+">"+esc(gq.m)+'</option><option value="f"'+(p.gender==="f"?" selected":"")+">"+esc(gq.f)+"</option></select></div>"
    +'<label id="ob-lbl-age">'+esc(L.age)+'</label><input type="number" id="ob-age" min="5" max="100" value="'+(p.age||"")+'">'
    +'<label id="ob-lbl-spouse">'+esc(L.spouse)+'</label><div class="ob-row"><select id="ob-spouse"><option value="">—</option><option value="1"'+(p.spouse?" selected":"")+">"+esc(L.yes)+'</option><option value="0"'+(p.spouse===false?" selected":"")+">"+esc(L.no)+"</option></select></div>"
@@ -892,7 +901,7 @@ function openOnboarding(){
   });
   $("ob-save").addEventListener("click",function(){
     var kids=[]; document.querySelectorAll("#ob-kidages input").forEach(function(i){if(i.value!=="")kids.push(+i.value);});
-    profile={done:true,gender:$("ob-gender").value||null,age:+$("ob-age").value||null,
+    profile={done:true,name:($("ob-name").value||"").trim().slice(0,40)||null,gender:$("ob-gender").value||null,age:+$("ob-age").value||null,
       spouse:$("ob-spouse").value===""?null:$("ob-spouse").value==="1",
       kids:kids,emirate:$("ob-emirate").value||null,
       lat:gpsPos?gpsPos.lat:null,lng:gpsPos?gpsPos.lng:null};
@@ -906,6 +915,22 @@ function openOnboarding(){
   ov.addEventListener("click",function(e){if(e.target===ov)ov.remove();});
 }
 
+
+/* --- language first on first visit --- */
+function openLanguagePicker(done){
+  var ov=document.createElement("div"); ov.className="ob-overlay"; ov.id="lang-overlay";
+  var btns=LANGS.map(function(l){return '<button type="button" data-lang="'+l[0]+'" lang="'+l[0]+'">'+esc(l[1])+'</button>';}).join("");
+  ov.innerHTML='<div class="ob-sheet" role="dialog" aria-modal="true"><h2>🌐 اختار لغتك · Choose your language</h2><div class="lang-grid">'+btns+'</div></div>';
+  document.body.appendChild(ov);
+  ov.querySelectorAll("[data-lang]").forEach(function(b){
+    b.addEventListener("click",function(){
+      lang=b.getAttribute("data-lang"); localStorage.setItem("fo-lang",lang);
+      langSel.value=lang; ov.remove(); applyLang(); render();
+      if(done)done();
+    });
+  });
+}
+
 /* init */
 applyLang();
 if(profile&&profile.done){
@@ -916,7 +941,7 @@ if(profile&&profile.done){
   syncTabs(); refreshCategories();
 }
 render();
-if(!profile||!profile.done)openOnboarding();
+if(!profile||!profile.done){ if(!hadLang)openLanguagePicker(openOnboarding); else openOnboarding(); }
 })();
 </script>
 <style>
