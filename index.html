@@ -332,7 +332,7 @@ function openTicketSheet(list){ if(window.__openCalendar)window.__openCalendar(l
 function factHtml(kind,label,value,extra){
   if(!value)return "";
   var v=esc(value).replace(/غير مؤكد/g,'<span class="unverified">غير مؤكد</span>');
-  return '<div class="fact '+kind+'"><span class="k">'+label+'</span><span class="v">'+v+'</span>'+(extra||"")+'</div>';
+  return '<div class="fact '+kind+'"><span class="k">'+label+'</span><span class="v"><bdi>'+v+'</bdi></span>'+(extra||"")+'</div>';
 }
 
 function cardHtml(p){
@@ -342,27 +342,27 @@ function cardHtml(p){
   else h+='<div class="noimg">'+esc(p.nameAr)+'</div>';
   h+='<div class="badges">';
   h+='<span class="badge'+(p.section==="couple"?" sec-couple":"")+'">'+sectionLabel(p)+'</span>';
-  if(p.urgent)h+='<span class="badge urgent-b">'+esc(p.urgent.replace(/^حساس للوقت:\s*/,"⏰ "))+'</span>';
+  if(p.urgent)h+='<span class="badge urgent-b"><bdi>'+esc(p.urgent.replace(/^حساس للوقت:\s*/,"⏰ "))+'</bdi></span>';
   h+='</div></div>';
   h+='<div class="body">';
-  h+='<h3>'+esc(p.nameAr)+'</h3>';
-  if(p.nameEn)h+='<div class="en">'+esc(p.nameEn)+'</div>';
-  h+='<div class="meta"><span>📍 <b>'+esc(p.emirate)+'</b>'+(p.area?" · "+esc(p.area):"")+'</span>';
-  if(p.driveKm!=null)h+='<span>🚗 '+esc(driveText(p))+'</span>';
+  h+='<h3><bdi>'+esc(p.nameAr)+'</bdi></h3>';
+  if(p.nameEn)h+='<div class="en" dir="auto"><bdi>'+esc(p.nameEn)+'</bdi></div>';
+  h+='<div class="meta"><span>📍 <bdi><b>'+esc(p.emirate)+'</b></bdi>'+(p.area?' · <bdi>'+esc(p.area)+'</bdi>':"")+'</span>';
+  if(p.driveKm!=null)h+='<span><bdi>🚗 '+esc(driveText(p))+'</bdi></span>';
   h+='<a href="'+mapsUrl(p)+'" target="_blank" rel="noopener">افتح على الخريطة</a></div>';
   h+='<div class="chips"><span class="chip">'+esc(p.category)+'</span><span class="chip">'+esc(p.setting)+'</span><span class="chip">'+esc(p.budget)+'</span><span class="chip">'+esc(p.duration)+'</span>';
   if(p.section!=="couple"){
-    if(p.ageMin>4)h+='<span class="chip warn-age">الحد الأدنى '+p.ageMin+' سنين — البنت (٤) أصغر</span>';
-    else h+='<span class="chip">مناسب من '+p.ageMin+' سنين'+(p.ageMax<99?" لحد "+p.ageMax:"")+'</span>';
+    if(p.ageMin>4)h+='<span class="chip warn-age">الحد الأدنى <bdi dir="ltr">'+p.ageMin+'</bdi> سنين — الأطفال الصغيرين أصغر</span>';
+    else h+='<span class="chip">مناسب من <bdi dir="ltr">'+p.ageMin+'</bdi> سنين'+(p.ageMax<99?' لحد <bdi dir="ltr">'+p.ageMax+'</bdi>':"")+'</span>';
   }
   h+='</div>';
-  h+='<p class="why">'+esc(p.why)+'</p>';
+  h+='<p class="why"><bdi>'+esc(p.why)+'</bdi></p>';
   h+=factHtml("cost","💰 "+costLabel(p),p.cost);
   h+=factHtml("shows","🕐 مواعيد العروض الخاصة",p.shows);
   var offer=p.offerUrl?' <a href="'+esc(p.offerUrl)+'" target="_blank" rel="noopener">تأكد من العرض الحالي</a>':"";
   h+=factHtml("discount","🏷️ خصومات وأيام العروض",p.discount,offer);
-  if(p.tip)h+='<p class="tip">💡 '+esc(p.tip)+'</p>';
-  if(p.warn)h+='<p class="warn">⚠️ '+esc(p.warn)+'</p>';
+  if(p.tip)h+='<p class="tip"><bdi>💡 '+esc(p.tip)+'</bdi></p>';
+  if(p.warn)h+='<p class="warn"><bdi>⚠️ '+esc(p.warn)+'</bdi></p>';
   if(p.link)h+='<div class="links-row"><a href="'+esc(p.link)+'" target="_blank" rel="noopener">'+(p.link.indexOf("instagram.com")>-1?"شوف المصدر الأصلي على إنستجرام":"الموقع الرسمي")+'</a></div>';
   var isPicked=!!picked[p.slug];
   var isSent=!!sentTickets[p.slug];
@@ -417,7 +417,7 @@ function renderUrgent(){
   var box=document.getElementById("urgent-box");
   box.style.display=items.length?"":"none";
   document.getElementById("urgent-items").innerHTML=items.map(function(p){
-    return '<button type="button" data-jump="'+esc(p.slug)+'">'+esc(p.nameAr)+'<span>'+esc(p.urgent.replace(/^حساس للوقت:\s*/,""))+' · '+esc(p.emirate)+'</span></button>';
+    return '<button type="button" data-jump="'+esc(p.slug)+'"><bdi>'+esc(p.nameAr)+'</bdi><span><bdi>'+esc(p.urgent.replace(/^حساس للوقت:\s*/,""))+'</bdi> · <bdi>'+esc(p.emirate)+'</bdi></span></button>';
   }).join("");
 }
 
@@ -427,7 +427,7 @@ function renderTray(){
   var tray=document.getElementById("tray");
   tray.hidden=list.length===0;
   if(!list.length)return;
-  document.getElementById("tray-names").innerHTML="<b>اخترتي "+list.length+" "+(list.length===1?"مكان":"أماكن")+":</b> "+list.map(function(p){return esc(p.nameAr);}).join(" · ");
+  document.getElementById("tray-names").innerHTML="<b><bdi>اخترتي <bdi dir=\"ltr\">"+list.length+"</bdi> "+(list.length===1?"مكان":"أماكن")+":</bdi></b> "+list.map(function(p){return "<bdi>"+esc(p.nameAr)+"</bdi>";}).join(" · ");
   var send=document.getElementById("tray-send");
   send.href=waLink(multiMsg(list));
   send.innerHTML=WA_SVG+"ابعت الاختيارات بالواتساب ("+list.length+")";
@@ -479,11 +479,11 @@ function pickRandom(){
   var body=document.getElementById("sheet-body");
   var h="";
   if(p.img)h+='<img src="'+esc(p.img)+'" alt="'+esc(p.nameAr)+'">';
-  h+='<h3 id="sheet-title">'+esc(p.nameAr)+'</h3>';
-  h+='<div class="meta"><span>📍 <b>'+esc(p.emirate)+'</b>'+(p.area?" · "+esc(p.area):"")+'</span>';
-  if(p.driveKm!=null)h+='<span>🚗 '+esc(driveText(p))+'</span>';
+  h+='<h3 id="sheet-title"><bdi>'+esc(p.nameAr)+'</bdi></h3>';
+  h+='<div class="meta"><span>📍 <bdi><b>'+esc(p.emirate)+'</b></bdi>'+(p.area?' · <bdi>'+esc(p.area)+'</bdi>':"")+'</span>';
+  if(p.driveKm!=null)h+='<span><bdi>🚗 '+esc(driveText(p))+'</bdi></span>';
   h+='</div>';
-  h+='<p class="why" style="margin-top:10px">'+esc(p.why)+'</p>';
+  h+='<p class="why" style="margin-top:10px"><bdi>'+esc(p.why)+'</bdi></p>';
   h+=factHtml("cost","💰 "+costLabel(p),p.cost);
   h+=factHtml("shows","🕐 مواعيد العروض الخاصة",p.shows);
   var isSent=!!sentTickets[p.slug];
@@ -561,7 +561,10 @@ render();
 .ob-actions button{flex:1;padding:13px;border-radius:999px;border:1px solid var(--border);font-weight:800;background:var(--surface)}
 .ob-actions .primary{background:var(--accent);color:var(--on-accent);border:none}
 .kid-ages{display:flex;flex-wrap:wrap;gap:8px}.kid-ages input{width:76px}
-.profile-line{font-size:.92rem;color:var(--dim)}
+.profile-line{font-size:.92rem;color:var(--dim);display:inline-flex;flex-wrap:wrap;align-items:center;gap:.15em .35em;unicode-bidi:isolate}
+.profile-line .profile-seg,.profile-line .profile-name{unicode-bidi:isolate}
+bdi{unicode-bidi:isolate}
+.meta>span,.fact .v,.why,.tip,.warn,.urgent-b,#urgent-items button>span,#tray-names{unicode-bidi:isolate}
 .lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .lang-grid button{padding:14px 10px;border-radius:14px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-weight:700;font-size:1rem;cursor:pointer}
 .lang-grid button:active{background:var(--accent);color:var(--on-accent)}
@@ -795,7 +798,7 @@ render=function(){
     if(profile&&profile.done&&(profile.emirate||profile.lat!=null)){
       var m=card.querySelector(".meta");
       if(m&&!m.querySelector(".dist-me")){var sp=document.createElement("span");sp.className="dist-me";
-        sp.textContent="🧭 ~"+distKm(p)+" km"; m.appendChild(sp);}
+        sp.dir="ltr"; sp.innerHTML="🧭 <bdi dir=\"ltr\">~"+distKm(p)+" km</bdi>"; m.appendChild(sp);}
     }
   });
   var traySend=$("tray-send");
@@ -836,14 +839,21 @@ function applyLang(){
 }
 function profileLine(){
   var el=$("profile-line"); if(!el)return;
-  if(!profile||!profile.done){el.textContent="";return;}
+  el.dir=RTL[lang]?"rtl":"ltr"; el.lang=lang;
+  if(!profile||!profile.done){el.innerHTML="";return;}
   var bits=[];
-  if(profile.name)bits.push(greet(profile.name));
-  if(profile.gender)bits.push(profile.gender==="f"?"♀":"♂");
-  if(profile.age)bits.push(profile.age);
-  if(profile.kids&&profile.kids.length)bits.push("👶 "+profile.kids.join(", "));
-  if(profile.emirate)bits.push("📍 "+term(profile.emirate));
-  el.textContent=bits.join(" · ");
+  if(profile.name){
+    var nq=NQ[lang]||NQ.en, tpl=nq.hi;
+    if(typeof tpl==="object")tpl=tpl[profile.gender||"n"]||tpl.n;
+    var parts=String(tpl).split("{name}");
+    bits.push(esc(parts[0])+'<bdi class="profile-name" dir="auto">'+esc(profile.name)+'</bdi>'+esc(parts.slice(1).join("{name}")));
+  }
+  if(profile.gender)bits.push('<bdi dir="ltr">'+(profile.gender==="f"?"♀":"♂")+'</bdi>');
+  if(profile.age)bits.push('<bdi dir="ltr">'+esc(profile.age)+'</bdi>');
+  if(profile.kids&&profile.kids.length)bits.push('👶 <bdi dir="ltr">'+esc(profile.kids.join(", "))+'</bdi>');
+  if(profile.emirate)bits.push('📍 <bdi>'+esc(term(profile.emirate))+'</bdi>');
+  el.innerHTML=bits.map(function(b){return '<bdi class="profile-seg">'+b+'</bdi>';})
+    .join('<span class="profile-sep" aria-hidden="true"> · </span>');
 }
 
 /* --- onboarding --- */
@@ -1112,34 +1122,34 @@ function shareMulti(list){
 function factValue(el,value){
   if(!el||!value)return;
   var lb=L();
-  el.innerHTML=esc(ct(value)).replace(/غير مؤكد/g,'<span class="unverified">'+(lb?lb.unv:"غير مؤكد")+"</span>");
+  el.innerHTML="<bdi>"+esc(ct(value)).replace(/غير مؤكد/g,'<span class="unverified">'+(lb?lb.unv:"غير مؤكد")+"</span>")+"</bdi>";
 }
 function translateCard(card){
   var slug=card.id.replace("card-",""); var p=bySlug(slug); if(!p||isEg())return;
   var lb=L(); if(!lb)return;
-  var h3=card.querySelector("h3"); if(h3)h3.textContent=nameOf(p);
-  var en=card.querySelector(".en"); if(en)en.textContent=(curLang().indexOf("ar")===0||["hi","ur","ml","bn","ru","zh"].indexOf(curLang())>=0)?(p.nameEn||""):ct(p.nameAr);
+  var h3=card.querySelector("h3"); if(h3)h3.innerHTML="<bdi>"+esc(nameOf(p))+"</bdi>";
+  var en=card.querySelector(".en"); if(en){en.dir="auto";en.innerHTML="<bdi>"+esc((curLang().indexOf("ar")===0||["hi","ur","ml","bn","ru","zh"].indexOf(curLang())>=0)?(p.nameEn||""):ct(p.nameAr))+"</bdi>";}
   var img=card.querySelector(".ph img"); if(img)img.alt=nameOf(p);
   var noimg=card.querySelector(".noimg"); if(noimg)noimg.textContent=nameOf(p);
-  var urg=card.querySelector(".urgent-b"); if(urg&&p.urgent)urg.textContent="⏰ "+ct(p.urgent).replace(/^[^:：]+[:：]\s*/,"");
+  var urg=card.querySelector(".urgent-b"); if(urg&&p.urgent)urg.innerHTML="<bdi>⏰ "+esc(ct(p.urgent).replace(/^[^:：]+[:：]\s*/,""))+"</bdi>";
   var metaSpans=card.querySelectorAll(".meta > span");
-  if(metaSpans[0])metaSpans[0].innerHTML="📍 <b>"+esc(ct(p.emirate))+"</b>"+(p.area?" · "+esc(ct(p.area)):"");
-  if(metaSpans[1]&&p.driveKm!=null)metaSpans[1].textContent="🚗 "+driveOf(p);
+  if(metaSpans[0])metaSpans[0].innerHTML="📍 <bdi><b>"+esc(ct(p.emirate))+"</b></bdi>"+(p.area?" · <bdi>"+esc(ct(p.area))+"</bdi>":"");
+  if(metaSpans[1]&&p.driveKm!=null)metaSpans[1].innerHTML="<bdi>🚗 "+esc(driveOf(p))+"</bdi>";
   var chips=card.querySelectorAll(".chips .chip");
   var vals=[p.category,p.setting,p.budget,p.duration];
   vals.forEach(function(v,i){if(chips[i]&&v)chips[i].textContent=ct(v);});
   var ageChip=card.querySelector(".chips .chip:last-child");
   if(ageChip&&p.section!=="couple"&&chips.length>4){
-    ageChip.textContent=(p.ageMin>4)?lb.ageWarn.replace("{min}",p.ageMin)
-      :lb.age.replace("{min}",p.ageMin)+((p.ageMax<99)?lb.ageTo.replace("{max}",p.ageMax):"");
+    ageChip.textContent=(p.ageMin>4)?lb.ageWarn.replace("{min}","\u2066"+p.ageMin+"\u2069")
+      :lb.age.replace("{min}","\u2066"+p.ageMin+"\u2069")+((p.ageMax<99)?lb.ageTo.replace("{max}","\u2066"+p.ageMax+"\u2069"):"");
   }
-  var why=card.querySelector(".why"); if(why)why.textContent=ct(p.why);
+  var why=card.querySelector(".why"); if(why)why.innerHTML="<bdi>"+esc(ct(p.why))+"</bdi>";
   var fc=card.querySelector(".fact.cost"); if(fc){fc.querySelector(".k").textContent="💰 "+costLabelOf(p);factValue(fc.querySelector(".v"),p.cost);}
   var fs=card.querySelector(".fact.shows"); if(fs){fs.querySelector(".k").textContent=lb.shows;factValue(fs.querySelector(".v"),p.shows);}
   var fd=card.querySelector(".fact.discount"); if(fd){fd.querySelector(".k").textContent=lb.discount;factValue(fd.querySelector(".v"),p.discount);
     var oa=fd.querySelector("a"); if(oa)oa.textContent=lb.offer;}
-  var tip=card.querySelector(".tip"); if(tip&&p.tip)tip.textContent="💡 "+ct(p.tip);
-  var warn=card.querySelector(".warn"); if(warn&&p.warn)warn.textContent="⚠️ "+ct(p.warn);
+  var tip=card.querySelector(".tip"); if(tip&&p.tip)tip.innerHTML="<bdi>💡 "+esc(ct(p.tip))+"</bdi>";
+  var warn=card.querySelector(".warn"); if(warn&&p.warn)warn.innerHTML="<bdi>⚠️ "+esc(ct(p.warn))+"</bdi>";
   var linkA=card.querySelector(".links-row a");
   if(linkA)linkA.textContent=(p.link&&p.link.indexOf("instagram.com")>-1)?lb.reel:lb.official;
   var wa=card.querySelector(".wa-btn"); if(wa)wa.href="https://wa.me/?text="+encodeURIComponent(shareMsg(p));
@@ -1160,11 +1170,11 @@ function translateSheet(){
     var t=title.textContent.trim();
     for(var i=0;i<PLACES.length;i++){var p=PLACES[i];
       if(p.nameAr===t||p.nameEn===t){
-        title.textContent=nameOf(p); title.dataset.ctDone="1";
+        title.innerHTML="<bdi>"+esc(nameOf(p))+"</bdi>"; title.dataset.ctDone="1";
         var spans=body.querySelectorAll(".meta > span");
-        if(spans[0])spans[0].innerHTML="📍 <b>"+esc(ct(p.emirate))+"</b>"+(p.area?" · "+esc(ct(p.area)):"");
-        if(spans[1]&&p.driveKm!=null)spans[1].textContent="🚗 "+driveOf(p);
-        var why=body.querySelector(".why"); if(why)why.textContent=ct(p.why);
+        if(spans[0])spans[0].innerHTML="📍 <bdi><b>"+esc(ct(p.emirate))+"</b></bdi>"+(p.area?" · <bdi>"+esc(ct(p.area))+"</bdi>":"");
+        if(spans[1]&&p.driveKm!=null)spans[1].innerHTML="<bdi>🚗 "+esc(driveOf(p))+"</bdi>";
+        var why=body.querySelector(".why"); if(why)why.innerHTML="<bdi>"+esc(ct(p.why))+"</bdi>";
         var fc=body.querySelector(".fact.cost"); if(fc){fc.querySelector(".k").textContent="💰 "+costLabelOf(p);factValue(fc.querySelector(".v"),p.cost);}
         var fs=body.querySelector(".fact.shows"); if(fs){fs.querySelector(".k").textContent=lb.shows;factValue(fs.querySelector(".v"),p.shows);}
         var wa=body.querySelector(".wa-btn"); if(wa)wa.href="https://wa.me/?text="+encodeURIComponent(shareMsg(p));
@@ -1180,7 +1190,7 @@ function translateStatic(){
   /* urgent strip */
   document.querySelectorAll("#urgent-items button").forEach(function(b){
     var p=bySlug(b.getAttribute("data-jump")); if(!p)return;
-    b.innerHTML=esc(nameOf(p))+"<span>"+esc(ct(p.urgent).replace(/^[^:：]+[:：]\s*/,""))+" · "+esc(ct(p.emirate))+"</span>";
+    b.innerHTML="<bdi>"+esc(nameOf(p))+"</bdi><span><bdi>"+esc(ct(p.urgent).replace(/^[^:：]+[:：]\s*/,""))+"</bdi> · <bdi>"+esc(ct(p.emirate))+"</bdi></span>";
   });
   /* tray */
   var lb=L();
@@ -1188,7 +1198,7 @@ function translateStatic(){
     var list=pickedList();
     if(list.length){
       var tn=document.getElementById("tray-names");
-      if(tn)tn.innerHTML="<b>"+esc(lb.tray.replace("{n}",list.length))+"</b> "+list.map(function(p){return esc(nameOf(p));}).join(" · ");
+      if(tn)tn.innerHTML="<b><bdi>"+esc(lb.tray.replace("{n}","\u2066"+list.length+"\u2069"))+"</bdi></b> "+list.map(function(p){return "<bdi>"+esc(nameOf(p))+"</bdi>";}).join(" · ");
       var send=document.getElementById("tray-send");
       if(send)send.href="https://wa.me/?text="+encodeURIComponent(shareMulti(list));
     }
@@ -1304,13 +1314,13 @@ function fixTray(){
   if(typeof pickedList!=="function")return;
   var list=pickedList();if(!list.length)return;
   var tn=document.getElementById("tray-names");
-  if(tn)tn.innerHTML="<b>"+esc(L.trayHead.replace("{n}",list.length).replace("{unit}",list.length===1?L.unit1:L.unitN))+"</b> "
-    +list.map(function(p){return esc(nameOf(p));}).join(" · ");
+  if(tn)tn.innerHTML="<b><bdi>"+esc(L.trayHead.replace("{n}","\u2066"+list.length+"\u2069").replace("{unit}",list.length===1?L.unit1:L.unitN))+"</bdi></b> "
+    +list.map(function(p){return "<bdi>"+esc(nameOf(p))+"</bdi>";}).join(" · ");
   var send=document.getElementById("tray-send");
   if(send){var svg=send.querySelector("svg");
-    send.innerHTML=(svg?svg.outerHTML:"")+esc(L.traySend.replace("{n}",list.length));}
+    send.innerHTML=(svg?svg.outerHTML:"")+esc(L.traySend.replace("{n}","\u2066"+list.length+"\u2069"));}
   var tt=document.getElementById("tray-ticket");
-  if(tt)tt.textContent=L.cal+" ("+list.length+")";
+  if(tt)tt.innerHTML=esc(L.cal)+" <bdi dir=\"ltr\">("+list.length+")</bdi>";
   var tc=document.getElementById("tray-clear");if(tc)tc.textContent=L.clear;
 }
 function fixSheet(){
