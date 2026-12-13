@@ -815,8 +815,11 @@ render=function(){
         localStorage.setItem("fo-favs",JSON.stringify(favs)); hb.textContent=favs[slug]?"❤️":"🤍"; if(favOnly)render(); });
       ph.appendChild(hb);
     }
-    if(!isAr()&&p.nameEn){var h3=card.querySelector("h3"); if(h3)h3.textContent=p.nameEn;
-      var en=card.querySelector(".en"); if(en)en.textContent=p.nameAr;}
+    {var lgN=(typeof lang==="function"?lang():"ar-EG");var locN=(window.NAMES_I18N&&window.NAMES_I18N[lgN]&&window.NAMES_I18N[lgN][p.slug])||null;
+     if(locN&&lgN!=="ar-EG"){var h3=card.querySelector("h3"); if(h3)h3.textContent=locN;
+       var en=card.querySelector(".en"); if(en)en.textContent=(["hi","ur","ml","bn","ru","zh"].indexOf(lgN)>=0?p.nameEn:p.nameAr);}
+     else if(!isAr()&&p.nameEn){var h3b=card.querySelector("h3"); if(h3b)h3b.textContent=p.nameEn;
+       var enb=card.querySelector(".en"); if(enb)enb.textContent=p.nameAr;}}
     card.querySelectorAll(".badge,.chip").forEach(function(el){
       var txt=el.textContent.trim(); if(TERMS[txt])el.textContent=term(txt);
     });
@@ -1022,7 +1025,7 @@ function fmtUTC(d){return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,
 window.__openCalendar=function(list){
   if(!list||!list.length)return;
   var L=ct();
-  var title=list.map(function(p){return lang().indexOf("ar")===0?p.nameAr:(p.nameEn||p.nameAr);}).join(" + ");
+  var title=list.map(function(p){return nameOf(p);}).join(" + ");
   var loc=list.map(function(p){return p.emirate+(p.area?", "+p.area:"");}).join(" · ");
   var details=list.map(function(p){return (p.nameEn||p.nameAr)+" — "+L.cost+": "+(p.cost||"—");}).join("\n");
   var now=new Date(); now.setDate(now.getDate()+((6-now.getDay()+7)%7||7));
@@ -1117,6 +1120,7 @@ function ct(str){
 function nameOf(p){
   var lg=curLang();
   if(lg==="ar-EG")return p.nameAr;
+  if(window.NAMES_I18N&&window.NAMES_I18N[lg]&&window.NAMES_I18N[lg][p.slug])return window.NAMES_I18N[lg][p.slug];
   if(lg.indexOf("ar")===0)return ct(p.nameAr);
   return p.nameEn||ct(p.nameAr);
 }
@@ -1151,7 +1155,7 @@ function translateCard(card){
   var slug=card.id.replace("card-",""); var p=bySlug(slug); if(!p||isEg())return;
   var lb=L(); if(!lb)return;
   var h3=card.querySelector("h3"); if(h3)h3.textContent=nameOf(p);
-  var en=card.querySelector(".en"); if(en)en.textContent=(curLang().indexOf("ar")===0)?(p.nameEn||""):ct(p.nameAr);
+  var en=card.querySelector(".en"); if(en)en.textContent=(curLang().indexOf("ar")===0||["hi","ur","ml","bn","ru","zh"].indexOf(curLang())>=0)?(p.nameEn||""):ct(p.nameAr);
   var img=card.querySelector(".ph img"); if(img)img.alt=nameOf(p);
   var noimg=card.querySelector(".noimg"); if(noimg)noimg.textContent=nameOf(p);
   var urg=card.querySelector(".urgent-b"); if(urg&&p.urgent)urg.textContent="⏰ "+ct(p.urgent).replace(/^[^:：]+[:：]\s*/,"");
@@ -1297,7 +1301,7 @@ function term(ar){var lg=lang();if(lg==="ar-EG")return ar;
   if(TERM[lg]&&TERM[lg][ar])return TERM[lg][ar];
   if(window.CONTENT_I18N&&window.CONTENT_I18N[lg]&&window.CONTENT_I18N[lg][ar])return window.CONTENT_I18N[lg][ar];
   return ar;}
-function nameOf(p){var lg=lang();if(lg.indexOf("ar")===0)return term(p.nameAr);
+function nameOf(p){var lg=lang();if(window.NAMES_I18N&&window.NAMES_I18N[lg]&&window.NAMES_I18N[lg][p.slug])return window.NAMES_I18N[lg][p.slug];if(lg.indexOf("ar")===0)return term(p.nameAr);
   return p.nameEn||term(p.nameAr);}
 var ORDERS={"f-emirate":null,"f-setting":["","داخلي","خارجي","مختلط"],
  "f-budget":["","مجاني","اقتصادي","متوسط","فاخر"],
