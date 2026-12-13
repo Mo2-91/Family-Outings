@@ -307,10 +307,8 @@ var DATA = {"places": [{"nameEn": "MOTN Festival", "area": "الكورنيش", "
 var PLACES = DATA.places;
 var state = { section:"family", search:"", emirate:"", category:"", setting:"", budget:"", source:"", trip:"", duration:"", sort:"near", discount:false, shows:false };
 var picked = {}; // slug -> true, in-memory only
-var sentTickets = {}; // slug -> true, in-memory only (this session)
+var sentTickets = {};
 var lastTicketName = ""; // remembered in-session so she types it once
-var TICKET_ENDPOINT = "https://docs.google.com/forms/d/e/1FAIpQLScBGzQVh_RqSKFikFjH1TZnKzhOSa-Q9S5IeH6jSL54_ES_aA/formResponse";
-var TICKET_FIELDS = { place:"entry.410797953", section:"entry.789564368", location:"entry.1916109972", cost:"entry.775825185", name:"entry.379195156", note:"entry.526462738" };
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function bySlug(slug){for(var i=0;i<PLACES.length;i++)if(PLACES[i].slug===slug)return PLACES[i];return null;}
@@ -343,139 +341,7 @@ function multiMsg(list){
 }
 
 /* One-button Ticket submission (Google Form, no redirect) */
-function ticketParams(p,name,note){
-  var loc=p.emirate+(p.area?"، "+p.area:"")+(p.driveKm!=null?" — "+driveText(p):"");
-  var params=new URLSearchParams();
-  params.append(TICKET_FIELDS.place,p.nameAr+(p.nameEn?" ("+p.nameEn+")":""));
-  params.append(TICKET_FIELDS.section,sectionLabel(p));
-  params.append(TICKET_FIELDS.location,loc);
-  params.append(TICKET_FIELDS.cost,costLabel(p)+": "+(p.cost||"غير مؤكد"));
-  if(name)params.append(TICKET_FIELDS.name,name);
-  if(note)params.append(TICKET_FIELDS.note,note);
-  return params;
-}
-var ticketInFlight={};
-function sendTicket(p,name,note){
-  var key=p.slug+"|"+(name||"")+"|"+(note||"");
-  var now=Date.now();
-  if(ticketInFlight[key]&&now-ticketInFlight[key]<60000)return Promise.resolve();
-  ticketInFlight[key]=now;
-  return new Promise(function(resolve){
-    var frameName="ticket-frame-"+Date.now()+"-"+Math.floor(Math.random()*1e6);
-    var iframe=document.createElement("iframe");
-    iframe.name=frameName; iframe.style.display="none";
-    document.body.appendChild(iframe);
-    var form=document.createElement("form");
-    form.method="POST"; form.action=TICKET_ENDPOINT; form.target=frameName;
-    ticketParams(p,name,note).forEach(function(v,k){
-      var input=document.createElement("input");
-      input.type="hidden"; input.name=k; input.value=v;
-      form.appendChild(input);
-    });
-    document.body.appendChild(form);
-    var loads=0, done=false;
-    function finish(){
-      if(done)return; done=true;
-      setTimeout(function(){ form.remove(); iframe.remove(); },500);
-      resolve();
-    }
-    iframe.onload=function(){ loads++; if(loads>1)finish(); };
-    form.submit();
-    setTimeout(finish,8000);
-  });
-}
-function markSent(list){
-  list.forEach(function(p){
-    sentTickets[p.slug]=true;
-    document.querySelectorAll('[data-ticket="'+p.slug+'"]').forEach(function(b){
-      b.disabled=true; b.textContent="✅ اتبعت اختيارك";
-    });
-  });
-}
-function openTicketSheet(list){
-  if(!list.length)return;
-  var body=document.getElementById("sheet-body");
-  var h='<h3 id="sheet-title">🎟️ '+(list.length===1?"ابعت اختيارك":"ابعت اختياراتك")+'</h3>';
-  h+='<div class="ticket-summary">'+(list.length===1
-    ? "<b>"+esc(list[0].nameAr)+"</b> · "+esc(sectionLabel(list[0]))+"<br>📍 "+esc(list[0].emirate+(list[0].area?"، "+list[0].area:""))+(list[0].driveKm!=null?" — "+esc(driveText(list[0])):"")+"<br>💰 "+esc(costLabel(list[0]))+": "+esc(list[0].cost||"غير مؤكد")
-    : "هيتبعت <b>"+list.length+" Tickets</b>، واحد لكل مكان:<ul>"+list.map(function(p){return "<li>"+esc(p.nameAr)+" · "+esc(p.emirate)+"</li>";}).join("")+"</ul>")
-    +'</div>';
-  h+='<div class="ticket-field"><label for="ticket-name">الاسم <span class="opt">(اختياري)</span></label>'
-    +'<input type="text" id="ticket-name" autocomplete="name" placeholder="اسمك" value="'+esc(lastTicketName)+'"></div>';
-  h+='<div class="ticket-field"><label for="ticket-note">ملاحظة أو ميعاد مفضل <span class="opt">(اختياري)</span></label>'
-    +'<textarea id="ticket-note" placeholder="مثلًا: الجمعة الجاية، أو بعد الضهر…"></textarea></div>';
-  h+='<div id="ticket-status" aria-live="polite"></div>';
-  h+='<button type="button" class="ticket-btn send-ticket" id="ticket-send">ابعت الـ Ticket</button>';
-  h+='<a class="ticket-btn" id="ticket-form-link" href="#" style="display:block;text-align:center;text-decoration:none;margin-top:10px;background:#2f9e6e;color:#fff">افتح الفورم جاهز وابعت منه</a>';
-  h+='<button type="button" class="cancel-ticket" id="ticket-cancel">إلغاء</button>';
-  body.innerHTML=h;
-  document.getElementById("overlay").hidden=false;
-  function updateFormLink(){
-    var name=document.getElementById("ticket-name").value.trim();
-    var note=document.getElementById("ticket-note").value.trim();
-    var combined=list.length===1?list[0]:{nameAr:list.map(function(x){return x.nameAr;}).join(" + "),nameEn:"",section:state.section,emirate:"أماكن متعددة",area:"",driveKm:null,cost:""};
-    document.getElementById("ticket-form-link").href="https://docs.google.com/forms/d/e/1FAIpQLScBGzQVh_RqSKFikFjH1TZnKzhOSa-Q9S5IeH6jSL54_ES_aA/viewform?usp=pp_url&"+ticketParams(combined,name,note).toString();
-  }
-  updateFormLink();
-  document.getElementById("ticket-name").addEventListener("input",updateFormLink);
-  document.getElementById("ticket-note").addEventListener("input",updateFormLink);
-  document.getElementById("ticket-cancel").addEventListener("click",function(){
-    document.getElementById("overlay").hidden=true;
-  });
-  document.getElementById("ticket-send").addEventListener("click",function(){
-    var btn=this;
-    var name=document.getElementById("ticket-name").value.trim();
-    var note=document.getElementById("ticket-note").value.trim();
-    var status=document.getElementById("ticket-status");
-    lastTicketName=name;
-    if(location.protocol==="file:"){
-      var combined=list.length===1?list[0]:{nameAr:list.map(function(x){return x.nameAr;}).join(" + "),nameEn:"",section:state.section,emirate:"أماكن متعددة",area:"",driveKm:null,cost:""};
-      var url="https://docs.google.com/forms/d/e/1FAIpQLScBGzQVh_RqSKFikFjH1TZnKzhOSa-Q9S5IeH6jSL54_ES_aA/viewform?usp=pp_url&"+ticketParams(combined,name,note).toString();
-      location.href=url;
-      status.innerHTML='<div class="ticket-status ok">📋 فتحنا الفورم جاهز باختيارك<span class="sub">دوسي Submit هناك وهيوصل محمد على طول.</span></div>';
-      btn.disabled=true; btn.textContent="اتفتح الفورم، دوسي Submit هناك";
-      return;
-    }
-    btn.disabled=true;
-    btn.textContent="بيتبعت…";
-    status.innerHTML="";
-    var chain=Promise.resolve();
-    list.forEach(function(p){ chain=chain.then(function(){ return sendTicket(p,name,note); }); });
-    chain.then(function(){
-      markSent(list);
-      // clear the multi-select tray if these came from it
-      var wasPicked=list.some(function(p){return picked[p.slug];});
-      if(wasPicked){
-        list.forEach(function(p){ delete picked[p.slug]; });
-        document.querySelectorAll("[data-pick]").forEach(function(b){
-          if(!picked[b.getAttribute("data-pick")]){ b.setAttribute("aria-pressed","false"); b.textContent="＋ اختار"; }
-        });
-        renderTray();
-      }
-      status.innerHTML='<div class="ticket-status ok">✅ وصل اختيارك! هيظهر عند محمد'
-        +'<span class="sub">تم إرسال الـ Ticket من الصفحة على طول، من غير واتساب.</span></div>';
-      btn.textContent="تمام";
-      btn.disabled=false;
-      btn.onclick=function(){ document.getElementById("overlay").hidden=true; };
-      var cancel=document.getElementById("ticket-cancel");
-      cancel.textContent="إرسال مرة تانية لنفس الاختيار";
-      cancel.onclick=function(){
-        list.forEach(function(p){ delete sentTickets[p.slug]; });
-        document.querySelectorAll("[data-ticket]").forEach(function(b){
-          if(!sentTickets[b.getAttribute("data-ticket")]){ b.disabled=false; b.textContent="🎟️ اختار المكان ده"; }
-        });
-        openTicketSheet(list);
-      };
-    }).catch(function(){
-      status.innerHTML='<div class="ticket-status err">⚠️ معرفناش نبعت — شكله النت قطع'
-        +'<span class="sub">اختيارك لسه ما اتبعتش. اتأكدي من النت ودوسي إرسال تاني، أو ابعتيه واتساب من زرار الجروب.</span></div>';
-      btn.disabled=false;
-      btn.textContent="حاول الإرسال تاني";
-    });
-  });
-  document.getElementById("ticket-send").focus();
-}
-
+function openTicketSheet(list){ if(window.__openCalendar)window.__openCalendar(list); }
 function factHtml(kind,label,value,extra){
   if(!value)return "";
   var v=esc(value).replace(/غير مؤكد/g,'<span class="unverified">غير مؤكد</span>');
@@ -1018,6 +884,104 @@ if(profile&&profile.done){
 }
 render();
 if(!profile||!profile.done)openOnboarding();
+})();
+</script>
+<style>
+.cal-btn,.book-btn{flex:1;padding:12px;border-radius:999px;font-weight:800;border:1px solid var(--border);background:var(--surface);text-align:center;text-decoration:none;color:inherit}
+.cal-btn{background:var(--accent);color:var(--on-accent);border:none}
+.actions .cal-row{display:flex;gap:8px;margin-bottom:8px}
+</style>
+<script>
+/* ===== Calendar + official booking (replaces Ticket) ===== */
+(function(){
+"use strict";
+var CT={
+"ar-EG":{cal:"📅 ضيف على الكالندر",book:"🎟️ احجز من الموقع الرسمي",date:"التاريخ",time:"الساعة",dur:"المدة (ساعات)",gcal:"ضيف على Google Calendar",ics:"نزّل ملف تقويم (.ics)",note:"اختار مكان ودوس «📅 ضيف على الكالندر» عشان تظبط ميعاد، أو «ابعت بالواتساب» واختار تبعته لمين بنفسك.",cost:"التكلفة التقريبية"},
+"ar-LEV":{cal:"📅 ضيف عالكالندر",book:"🎟️ احجز من الموقع الرسمي",date:"التاريخ",time:"الساعة",dur:"المدة (ساعات)",gcal:"ضيف على Google Calendar",ics:"نزّل ملف تقويم (.ics)",note:"اختار مكان وكبّس «📅 ضيف عالكالندر» لتظبط موعد، أو «ابعت بالواتساب» واختار لمين تبعته.",cost:"الكلفة التقريبية"},
+"ar-GULF":{cal:"📅 أضف إلى التقويم",book:"🎟️ احجز من الموقع الرسمي",date:"التاريخ",time:"الساعة",dur:"المدة (ساعات)",gcal:"أضف إلى Google Calendar",ics:"نزّل ملف تقويم (.ics)",note:"اختر مكان واضغط «📅 أضف إلى التقويم» لضبط موعد، أو «أرسل بالواتساب» واختر لمن ترسله.",cost:"التكلفة التقريبية"},
+"ar":{cal:"📅 أضف إلى التقويم",book:"🎟️ احجز من الموقع الرسمي",date:"التاريخ",time:"الساعة",dur:"المدة (ساعات)",gcal:"أضف إلى Google Calendar",ics:"نزّل ملف تقويم (.ics)",note:"اختر مكانًا واضغط «📅 أضف إلى التقويم» لتحديد موعد، أو «أرسل عبر واتساب» واختر المستلم بنفسك.",cost:"التكلفة التقريبية"},
+"en":{cal:"📅 Add to calendar",book:"🎟️ Book on official site",date:"Date",time:"Time",dur:"Duration (hours)",gcal:"Add to Google Calendar",ics:"Download calendar file (.ics)",note:"Pick a place and tap “📅 Add to calendar” to set a date, or “Send on WhatsApp” and choose who receives it.",cost:"Approx. cost"},
+"fr":{cal:"📅 Ajouter au calendrier",book:"🎟️ Réserver sur le site officiel",date:"Date",time:"Heure",dur:"Durée (heures)",gcal:"Ajouter à Google Calendar",ics:"Télécharger le fichier (.ics)",note:"Choisissez un lieu et touchez « 📅 Ajouter au calendrier », ou « Envoyer sur WhatsApp » et choisissez le destinataire.",cost:"Coût approx."},
+"de":{cal:"📅 Zum Kalender hinzufügen",book:"🎟️ Auf offizieller Seite buchen",date:"Datum",time:"Uhrzeit",dur:"Dauer (Stunden)",gcal:"Zu Google Calendar hinzufügen",ics:"Kalenderdatei herunterladen (.ics)",note:"Wähle einen Ort und tippe auf „📅 Zum Kalender hinzufügen“ oder „Per WhatsApp senden“ und wähle den Empfänger.",cost:"Ungefähre Kosten"},
+"ru":{cal:"📅 Добавить в календарь",book:"🎟️ Забронировать на официальном сайте",date:"Дата",time:"Время",dur:"Длительность (часы)",gcal:"Добавить в Google Calendar",ics:"Скачать файл календаря (.ics)",note:"Выберите место и нажмите «📅 Добавить в календарь» или «Отправить в WhatsApp» и выберите получателя.",cost:"Примерная стоимость"},
+"hi":{cal:"📅 कैलेंडर में जोड़ें",book:"🎟️ आधिकारिक साइट पर बुक करें",date:"तारीख",time:"समय",dur:"अवधि (घंटे)",gcal:"Google Calendar में जोड़ें",ics:"कैलेंडर फ़ाइल डाउनलोड करें (.ics)",note:"जगह चुनें और “📅 कैलेंडर में जोड़ें” दबाएँ, या “WhatsApp पर भेजें” दबाकर प्राप्तकर्ता चुनें।",cost:"अनुमानित लागत"},
+"ur":{cal:"📅 کیلنڈر میں شامل کریں",book:"🎟️ سرکاری سائٹ پر بک کریں",date:"تاریخ",time:"وقت",dur:"دورانیہ (گھنٹے)",gcal:"Google Calendar میں شامل کریں",ics:"کیلنڈر فائل ڈاؤن لوڈ کریں (.ics)",note:"جگہ چنیں اور «📅 کیلنڈر میں شامل کریں» دبائیں، یا «WhatsApp پر بھیجیں» دبا کر وصول کنندہ چنیں۔",cost:"تقریبی قیمت"},
+"ml":{cal:"📅 കലണ്ടറിൽ ചേർക്കുക",book:"🎟️ ഔദ്യോഗിക സൈറ്റിൽ ബുക്ക് ചെയ്യുക",date:"തീയതി",time:"സമയം",dur:"ദൈർഘ്യം (മണിക്കൂർ)",gcal:"Google Calendar-ൽ ചേർക്കുക",ics:"കലണ്ടർ ഫയൽ ഡൗൺലോഡ് (.ics)",note:"സ്ഥലം തിരഞ്ഞെടുത്ത് “📅 കലണ്ടറിൽ ചേർക്കുക” അമർത്തുക, അല്ലെങ്കിൽ “WhatsApp-ൽ അയയ്ക്കുക” അമർത്തി സ്വീകർത്താവിനെ തിരഞ്ഞെടുക്കുക.",cost:"ഏകദേശ ചെലവ്"},
+"tl":{cal:"📅 Idagdag sa kalendaryo",book:"🎟️ Mag-book sa opisyal na site",date:"Petsa",time:"Oras",dur:"Tagal (oras)",gcal:"Idagdag sa Google Calendar",ics:"I-download ang calendar file (.ics)",note:"Pumili ng lugar at i-tap ang “📅 Idagdag sa kalendaryo”, o “Ipadala sa WhatsApp” at piliin ang tatanggap.",cost:"Tinatayang gastos"},
+"bn":{cal:"📅 ক্যালেন্ডারে যোগ করুন",book:"🎟️ অফিসিয়াল সাইটে বুক করুন",date:"তারিখ",time:"সময়",dur:"সময়কাল (ঘণ্টা)",gcal:"Google Calendar-এ যোগ করুন",ics:"ক্যালেন্ডার ফাইল ডাউনলোড (.ics)",note:"জায়গা বেছে “📅 ক্যালেন্ডারে যোগ করুন” চাপ দিন, অথবা “WhatsApp-এ পাঠান” চাপ দিয়ে প্রাপক বেছে নিন।",cost:"আনুমানিক খরচ"},
+"zh":{cal:"📅 添加到日历",book:"🎟️ 在官方网站预订",date:"日期",time:"时间",dur:"时长（小时）",gcal:"添加到 Google Calendar",ics:"下载日历文件 (.ics)",note:"选择一个地点，点击“📅 添加到日历”设定日期，或点击“通过 WhatsApp 发送”并选择接收人。",cost:"大约费用"}
+};
+function lang(){return localStorage.getItem("fo-lang")||"ar-EG";}
+function ct(){return CT[lang()]||CT["ar-EG"];}
+function officialUrl(p){
+  if(p.offerUrl)return p.offerUrl;
+  if(p.link&&p.link.indexOf("instagram.com")===-1&&p.link.indexOf("maps.google")===-1)return p.link;
+  return null;
+}
+function fmtUTC(d){return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");}
+window.__openCalendar=function(list){
+  if(!list||!list.length)return;
+  var L=ct();
+  var title=list.map(function(p){return lang().indexOf("ar")===0?p.nameAr:(p.nameEn||p.nameAr);}).join(" + ");
+  var loc=list.map(function(p){return p.emirate+(p.area?", "+p.area:"");}).join(" · ");
+  var details=list.map(function(p){return (p.nameEn||p.nameAr)+" — "+L.cost+": "+(p.cost||"—");}).join("\n");
+  var now=new Date(); now.setDate(now.getDate()+((6-now.getDay()+7)%7||7));
+  var dateStr=now.toISOString().slice(0,10);
+  var body=document.getElementById("sheet-body");
+  body.innerHTML='<h3 id="sheet-title">📅 '+esc(title)+'</h3>'
+   +'<label style="display:block;font-weight:700;margin:12px 0 6px">'+esc(L.date)+'</label><input type="date" id="cal-date" value="'+dateStr+'" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--border)">'
+   +'<label style="display:block;font-weight:700;margin:12px 0 6px">'+esc(L.time)+'</label><input type="time" id="cal-time" value="16:00" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--border)">'
+   +'<label style="display:block;font-weight:700;margin:12px 0 6px">'+esc(L.dur)+'</label><input type="number" id="cal-dur" value="3" min="1" max="12" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--border)">'
+   +'<div class="row" style="display:flex;gap:8px;margin-top:18px"><a class="cal-btn" id="cal-gcal" target="_blank" rel="noopener" href="#">'+esc(L.gcal)+'</a>'
+   +'<button type="button" class="book-btn" id="cal-ics">'+esc(L.ics)+'</button></div>';
+  document.getElementById("overlay").hidden=false;
+  function range(){
+    var start=new Date(document.getElementById("cal-date").value+"T"+(document.getElementById("cal-time").value||"16:00"));
+    var end=new Date(start.getTime()+(+document.getElementById("cal-dur").value||3)*3600000);
+    return [start,end];
+  }
+  function sync(){
+    var r=range();
+    document.getElementById("cal-gcal").href="https://calendar.google.com/calendar/render?action=TEMPLATE"
+      +"&text="+encodeURIComponent(title)+"&dates="+fmtUTC(r[0])+"/"+fmtUTC(r[1])
+      +"&details="+encodeURIComponent(details)+"&location="+encodeURIComponent(loc);
+  }
+  ["cal-date","cal-time","cal-dur"].forEach(function(id){document.getElementById(id).addEventListener("input",sync);});
+  sync();
+  document.getElementById("cal-ics").addEventListener("click",function(){
+    var r=range();
+    var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Family Outings//EN","BEGIN:VEVENT",
+      "UID:"+Date.now()+"@family-outings","DTSTAMP:"+fmtUTC(new Date()),
+      "DTSTART:"+fmtUTC(r[0]),"DTEND:"+fmtUTC(r[1]),
+      "SUMMARY:"+title.replace(/\n/g," "),"LOCATION:"+loc.replace(/\n/g," "),
+      "DESCRIPTION:"+details.replace(/\n/g,"\\n"),"END:VEVENT","END:VCALENDAR"].join("\r\n");
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
+    a.download="family-outing.ics"; document.body.appendChild(a); a.click(); a.remove();
+  });
+};
+function post(){
+  var L=ct();
+  var nb=document.getElementById("note-box"); if(nb)nb.textContent=L.note;
+  document.querySelectorAll("#cards .card").forEach(function(card){
+    var slug=card.id.replace("card-",""); var p=bySlug(slug); if(!p)return;
+    var actions=card.querySelector(".actions"); if(!actions||actions.querySelector(".cal-row"))return;
+    var old=actions.querySelector("[data-ticket]"); if(old)old.remove();
+    var row=document.createElement("div"); row.className="cal-row";
+    var cb=document.createElement("button"); cb.type="button"; cb.className="cal-btn"; cb.textContent=L.cal;
+    cb.addEventListener("click",function(){window.__openCalendar([p]);});
+    row.appendChild(cb);
+    var url=officialUrl(p);
+    if(url){var bb=document.createElement("a");bb.className="book-btn";bb.href=url;bb.target="_blank";bb.rel="noopener";bb.textContent=L.book;row.appendChild(bb);}
+    actions.insertBefore(row,actions.firstChild);
+  });
+  var tt=document.getElementById("tray-ticket");
+  if(tt&&pickedList().length)tt.textContent=L.cal+" ("+pickedList().length+")";
+  document.querySelectorAll("#sheet-body [data-ticket]").forEach(function(b){b.textContent=L.cal;});
+}
+var prevRender=render;
+render=function(){prevRender();post();};
+post();
 })();
 </script>
 </body>
