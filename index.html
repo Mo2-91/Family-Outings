@@ -375,8 +375,20 @@ function cardHtml(p){
   return h;
 }
 
+function normSearch(s){return String(s==null?"":s).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^a-z0-9\u0600-\u06FF]+/g," ").trim();}
+function searchMatch(p,q){
+  var parts=[p.nameAr,p.nameEn,p.slug,p.emirate,p.area,p.category,p.setting,p.why];
+  try{if(window.NAMES_I18N)Object.keys(window.NAMES_I18N).forEach(function(l){var n=window.NAMES_I18N[l]&&window.NAMES_I18N[l][p.slug];if(n)parts.push(n);});}catch(e){}
+  try{if(window.CONTENT_I18N)Object.keys(window.CONTENT_I18N).forEach(function(l){var c=window.CONTENT_I18N[l]&&window.CONTENT_I18N[l][p.slug];if(c)parts.push(typeof c==="string"?c:[c.name||"",c.area||"",c.emirate||"",c.category||""].join(" "));});}catch(e){}
+  var hay=normSearch(parts.join(" ")),hayCompact=hay.replace(/ /g,"");
+  var toks=normSearch(q).split(" ").filter(Boolean);
+  var ALIAS={"ايلاند":"island","بارك":"park","مول":"mall","بيتش":"beach","سيتي":"city","وورلد":"world","زون":"zone","فستيفال":"festival","مهرجان":"festival","واتر":"water","ووتر":"water"};
+  return toks.length>0&&toks.every(function(tok){var alt=ALIAS[tok];return hay.indexOf(tok)>-1||hayCompact.indexOf(tok)>-1||(alt&&(hay.indexOf(alt)>-1||hayCompact.indexOf(alt)>-1));});
+}
 function filtered(){
+  var searching=!!(state.search&&state.search.trim());
   var list=PLACES.filter(function(p){
+    if(searching)return searchMatch(p,state.search);
     if(!inSection(p))return false;
     if(state.emirate&&p.emirate!==state.emirate)return false;
     if(state.category&&p.category!==state.category)return false;
@@ -391,10 +403,6 @@ function filtered(){
       if(state.trip==="half"&&!(km>=40&&km<170))return false;
       if(state.trip==="full"&&!(km>=170&&km<280))return false;
       if(state.trip==="weekend"&&!(km>=280))return false;
-    }
-    if(state.search){
-      var hay=(p.nameAr+" "+(p.nameEn||"")+" "+p.emirate+" "+(p.area||"")+" "+p.category).toLowerCase();
-      if(hay.indexOf(state.search.toLowerCase())===-1)return false;
     }
     return true;
   });
@@ -751,9 +759,9 @@ function costMin(p){
 var origFiltered=filtered;
 filtered=function(){
   var list=origFiltered();
-  if(favOnly)list=list.filter(function(p){return favs[p.slug];});
-  if(maxBudget!=null)list=list.filter(function(p){var c=costMin(p);return c==null||c<=maxBudget;});
-  if(profile&&profile.done&&!showAll){
+  if(favOnly&&!state.search)list=list.filter(function(p){return favs[p.slug];});
+  if(maxBudget!=null&&!state.search)list=list.filter(function(p){var c=costMin(p);return c==null||c<=maxBudget;});
+  if(profile&&profile.done&&!showAll&&!state.search){
     var kids=profile.kids||[];
     if(kids.length){
       var youngest=Math.min.apply(null,kids);
