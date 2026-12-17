@@ -826,6 +826,25 @@ footer{margin-top:var(--size-6);padding-top:var(--size-4);border-top:1px solid v
 footer::before{content:"";display:block;height:14px;margin-bottom:var(--size-4);background:var(--pattern) repeat-x center/28px 14px}
 :focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 
+/* Icon/text spacing + sheet fit fix (2026-12-17, Mohamed screen recording):
+   injected SVG icons sat inside button text; sheet left a large empty area. */
+.ui-ic{width:1.15em;height:1.15em;vertical-align:-.22em;flex:none;margin-inline-end:.4em}
+button .ui-ic,a .ui-ic{margin-inline-end:0}
+.wa-btn,.pick-btn,.ticket-btn,.cal-btn,.book-btn,.group-btn,.picker-btn,
+.sheet .again,.sheet .send-ticket,.sheet .cancel-ticket,.tray .clear,
+.urgent button,.toolbar button,.toggles button,.ob-actions button{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;text-align:center}
+.ticket-btn,.sheet .send-ticket{display:flex;width:100%}
+.wa-btn svg,.group-btn svg{width:20px;height:20px;flex:none}
+.meta span,.fact .k,.chip,.badge,.urgent h2,.note,.links-row a{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.meta span .ui-ic,.fact .k .ui-ic,.chip .ui-ic,.badge .ui-ic,.urgent h2 .ui-ic,.note .ui-ic{margin-inline-end:0}
+.fact .k{display:flex}
+.sheet h3 .ui-ic,.ticket-status .ui-ic{margin-inline-end:.4em}
+.overlay{align-items:flex-end}
+.sheet,.ob-sheet{height:fit-content;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;
+  padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:680px){.overlay{align-items:center;padding:20px}.sheet,.ob-sheet{max-height:calc(100dvh - 40px)}}
+
 </style>
 <script id="redesign-icons">
 /* Lucide-style inline SVG icons (ISC, paths redrawn in Lucide idiom:
