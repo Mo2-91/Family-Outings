@@ -181,6 +181,13 @@ footer{margin:34px 0 0;color:var(--dim);font-size:13.5px;text-align:center;line-
       <p id="hero-sub">أفكار خروجات في الإمارات السبعة، بالتكلفة والمسافة من أبوظبي ومواعيد العروض والخصومات.</p>
     </div>
   </header>
+  <div class="search-row" role="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+    <label for="f-search">دوري على مكان</label>
+    <input type="search" id="f-search" placeholder="اسم المكان أو المنطقة…" autocomplete="off" enterkeyhint="search">
+    <button type="button" class="search-clear" aria-label="مسح البحث" onclick="var i=document.getElementById('f-search');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();">×</button>
+  </div>
+
 
   <div class="note">
     اختاري مكان ودوسي <strong>«🎟️ اختار المكان ده»</strong>، واختيارك هيوصل محمد على طول كـ <strong>Ticket</strong> من غير واتساب ومن غير ما تختاري تبعتي فين. تقدري تزودي اسمك أو ميعاد مفضل قبل الإرسال، أو تبعتي على طول. ولو عجبك كذا مكان، علّمي عليهم بزرار «＋ اختار» وابعتِيهم كلهم مرة واحدة من الشريط اللي تحت. واتساب لسه موجود كخيار إضافي لو حبيتي تبعتي في جروب <strong>«خروجات العائلة»</strong>.
@@ -198,6 +205,7 @@ footer{margin:34px 0 0;color:var(--dim);font-size:13.5px;text-align:center;line-
     </button>
   </nav>
 
+
   <section class="urgent" id="urgent-box" aria-label="خروجات حساسة للوقت">
     <h2>⏰ حساس للوقت — قرب يخلص</h2>
     <div class="items" id="urgent-items"></div>
@@ -209,10 +217,7 @@ footer{margin:34px 0 0;color:var(--dim);font-size:13.5px;text-align:center;line-
   </div>
 
   <section class="filters" aria-label="فلاتر البحث">
-    <div class="search-row">
-      <label for="f-search">دوري على مكان</label>
-      <input type="search" id="f-search" placeholder="اسم المكان أو المنطقة…">
-    </div>
+
     <div class="grid">
       <div>
         <label for="f-emirate">الإمارة</label>
@@ -912,5 +917,15 @@ button .ui-ic,a .ui-ic{margin-inline-end:0}
 })();
 
 </script>
+
+<style>
+/* Prominent search (2026-12-19): first control under tabs, sticky while scrolling */
+.search-row{position:sticky;top:8px;z-index:30;display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:10px 12px;background:var(--surface);border:2px solid var(--accent);border-radius:18px;box-shadow:var(--shadow)}
+.search-row>svg{width:26px;height:26px;flex:none;color:var(--accent)}
+.search-row label{flex:none;font-size:16px;font-weight:800;color:var(--accent);margin:0}
+.search-row input[type="search"]{flex:1;min-width:0;width:100%;min-height:52px;border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:17px;color:var(--text)}
+.search-row .search-clear{flex:none;width:44px;height:44px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--dim);font-size:20px;line-height:1;cursor:pointer}
+@media(max-width:560px){.search-row label{display:none}.search-row input[type="search"]{font-size:16px}}
+</style>
 </body>
 </html>
