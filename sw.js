@@ -1,4 +1,4 @@
-const C="family-outings-v21";
+const C="family-outings-v22";
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(C).then(c=>c.addAll(["./","manifest.json","icon.svg"])).then(()=>self.skipWaiting()));
 });
@@ -24,6 +24,14 @@ self.addEventListener("fetch",e=>{
         return r;
       }).catch(()=>caches.match("index.html",{ignoreSearch:true}))
     );
+    return;
+  }
+  if(url.origin===self.location.origin && /\/img\//.test(url.pathname)){
+    // Cache-first for place images: immutable filenames, offline after first view
+    e.respondWith(caches.match(req,{ignoreSearch:true}).then(hit=>hit||fetch(req).then(r=>{
+      if(r&&r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(req,cp));}
+      return r;
+    })));
     return;
   }
   e.respondWith(
