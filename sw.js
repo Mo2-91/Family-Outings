@@ -1,4 +1,4 @@
-const C="family-outings-v19";
+const C="family-outings-v20";
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(C).then(c=>c.addAll(["./","manifest.json","icon.svg"])).then(()=>self.skipWaiting()));
 });
